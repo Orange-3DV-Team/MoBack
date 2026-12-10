@@ -34,11 +34,11 @@
 
 ## News
 
-- **[2026-12-10]** Released single-file **BF16 & Scaled-FP8** checkpoints ([Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) · [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files)), Windows support, and the standalone ComfyUI plugin **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)** (available on [Comfy Registry](https://registry.comfy.org/publishers/shaodingbao/nodes/comfyui-moback)).
-- **[2026-12-02]** Released the technical report on [arXiv (2612.03507)](https://arxiv.org/abs/2612.03507)!
-- **[2026-12-01]** Open-sourced **MoBack-Turbo** — 4-step background replacement code, pretrained weights on [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) & [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo), [Project Page](https://orange-3dv-team.github.io/MoBack/), and native [ComfyUI](https://github.com/ShaoDingBao/ComfyUI-MoBack) nodes.
-- **[2026-12-01]** Released the **Stage-1 Vision-based KD T2V conditioner** (`stage1_t2v/`, `845 MB`, VBench **82.61**) and standalone T2V pipeline (`infer_t2v.py`) for native `Wan2.2-T2V-A14B`.
-- **[2026-12-01]** Major inference optimizations: fused Triton kernels (TMA block-sparse VSA, fused AdaLN/residual-norm, RMSNorm+RoPE+pack, channels-last 3D VAE), double-buffered async DiT block offloading (`--offload-dit` / `--low-vram`), and one-sentence AI agent deployment ([`AGENTS.md`](AGENTS.md)).
+- **`2026-12-10`** — Released single-file **BF16 & Scaled-FP8** checkpoints, Windows support, and the standalone ComfyUI plugin: 🤗 [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) · 🤖 [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) · 🧩 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) · 📦 [Comfy Registry](https://registry.comfy.org/publishers/shaodingbao/nodes/comfyui-moback)
+- **`2026-12-02`** — Released the technical report: 📄 [arXiv:2612.03507](https://arxiv.org/abs/2612.03507)
+- **`2026-12-01`** — Open-sourced **MoBack-Turbo** code, 4-step pretrained weights, and demos: 🌐 [Project Page](https://orange-3dv-team.github.io/MoBack/) · 🤗 [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) · 🤖 [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo)
+- **`2026-12-01`** — Released the **Stage-1 KD T2V conditioner** (`845 MB`, VBench **82.61**) and `infer_t2v.py` for `Wan2.2-T2V-A14B`.
+- **`2026-12-01`** — Added fused Triton kernels, async DiT block offloading (`--offload-dit` / `--low-vram`), and one-sentence AI agent deployment via [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -85,7 +85,7 @@ Clone https://github.com/Orange-3DV-Team/MoBack (or use this checkout), read AGE
 
 ### Manual Installation
 
-Requires **Linux or Windows**, a CUDA GPU (BF16), and **Python 3.10+**:
+Requires **Linux or Windows**, a BF16-capable CUDA GPU, and **Python 3.10+**:
 
 ```bash
 git clone --depth 1 https://github.com/Orange-3DV-Team/MoBack.git && cd MoBack
@@ -199,7 +199,7 @@ Both `infer.py` and `infer_t2v.py` support GPU memory offloading flags (set `PYT
 
 ## ComfyUI
 
-Use the standalone **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)** plugin (available via ComfyUI-Manager and [Comfy Registry](https://registry.comfy.org/publishers/shaodingbao/nodes/comfyui-moback)):
+Install the standalone plugin via **ComfyUI-Manager** / Comfy CLI: 🧩 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) · 📦 [Comfy Registry](https://registry.comfy.org/publishers/shaodingbao/nodes/comfyui-moback)
 
 ```bash
 comfy node install comfyui-moback
