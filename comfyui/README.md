@@ -1,6 +1,8 @@
 # MoBack-Turbo for ComfyUI
 
-Connect **Load Video → MoBack-Turbo Video Edit → Save Video**, then connect **MoBack-Turbo Model Loader** to the edit node. Both video ports use ComfyUI's native `VIDEO` type. The node runs the same four-step BF16 pipeline as the CLI.
+> **Tip:** For the lightweight, in-process native ComfyUI plugin (with automatic RAM caching, Windows & Linux pure-PyTorch fallback, single-file BF16/FP8 loader, VHS `IMAGE` + `VIDEO` support, and `MoBack Extract Anchor Frames` for Task C), see the dedicated **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)** repository.
+
+Connect **Load Video → MoBack-Turbo Video Edit → Save Video**, then connect **MoBack-Turbo Model Loader** to the edit node. Both video ports use ComfyUI's native `VIDEO` type. The node runs the same four-step BF16/FP8 pipeline as the CLI.
 
 ## Install
 

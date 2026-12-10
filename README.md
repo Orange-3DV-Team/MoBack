@@ -34,6 +34,7 @@
 
 ## News
 
+- **[2026-12-10]** Released pre-merged single-file **BF16 & Scaled-FP8** checkpoints ([HF `comfyui/`](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) · [ModelScope `comfyui/`](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files)), Windows / pure-PyTorch VSA fallback (no `decord` required), single-file export script ([`scripts/export_single_file.py`](scripts/export_single_file.py)), and the standalone native in-process ComfyUI plugin **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)**!
 - **[2026-12-02]** Released the technical report on [arXiv (2612.03507)](https://arxiv.org/abs/2612.03507)!
 - **[2026-12-01]** Open-sourced **MoBack-Turbo** — 4-step background replacement code, pretrained weights on [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) & [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo), [Project Page](https://orange-3dv-team.github.io/MoBack/), and native [ComfyUI](comfyui/README.md) nodes.
 - **[2026-12-01]** Released the **Stage-1 Vision-based KD T2V conditioner** (`stage1_t2v/`, `845 MB`, VBench **82.61**) and standalone T2V pipeline (`infer_t2v.py`) for native `Wan2.2-T2V-A14B`.
@@ -84,10 +85,10 @@ Clone https://github.com/Orange-3DV-Team/MoBack (or use this checkout), read AGE
 
 ### Manual Installation
 
-Requires **Linux** with a CUDA/BF16-capable GPU, Triton, and **Python 3.10+** (reference: Python 3.10.13, PyTorch 2.12.1 / CUDA 13.0):
+Requires **Linux or Windows** with a CUDA/BF16-capable GPU and **Python 3.10+** (Triton accelerates VSA on Linux / `triton-windows`; otherwise MoBack automatically falls back to exact pure-PyTorch SDPA):
 
 ```bash
-git clone https://github.com/Orange-3DV-Team/MoBack.git && cd MoBack
+git clone --depth 1 https://github.com/Orange-3DV-Team/MoBack.git && cd MoBack
 python -m venv .venv && source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130  # match your CUDA
@@ -100,6 +101,7 @@ python infer.py --help
 | CLI&nbsp;Flag | Component | Hugging&nbsp;Face | ModelScope | Expected Contents |
 | :--- | :--- | :---: | :---: | :--- |
 | <code>-&#8288;-&#8288;model</code> | **MoBack-Turbo bundle** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo) | `high_noise_model/`, `low_noise_model/`, `query_contract.json`, `query_ema.safetensors` |
+| *(Single-File)* | **Pre-merged BF16 / Scaled-FP8** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `comfyui/moback_turbo_{high,low}_{fp8_e4m3fn_scaled,bf16}.safetensors` *(ComfyUI / WanVideoWrapper ready, no `--lora` needed)* |
 | <code>-&#8288;-&#8288;lora</code> | **Paired Turbo LoRAs** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/adapters) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `adapters/high_noise_model.safetensors`, `adapters/low_noise_model.safetensors` *(in bundle)* |
 | <code>-&#8288;-&#8288;conditioner</code> | **Stage-1 KD T2V conditioner** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/stage1_t2v) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `stage1_t2v/query_conditioner.safetensors` (`845 MB`), `query_contract.json` *(in bundle)* |
 | <code>-&#8288;-&#8288;qwen</code> | **Qwen3-VL-8B-Instruct** | 🤗&nbsp;[Download](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/Qwen/Qwen3-VL-8B-Instruct) | Complete local directory (weights, tokenizer, video processor, chat template) |
@@ -197,19 +199,17 @@ Both `infer.py` and `infer_t2v.py` support composable offloading flags with iden
 
 ## ComfyUI
 
-Native ComfyUI nodes (tested on **ComfyUI 0.23.0**) using ComfyUI's built-in `VIDEO` type. Install directly into `ComfyUI/custom_nodes/` (or via **ComfyUI-Manager** once listed), or link with an isolated `.venv`:
+For the best ComfyUI experience — **lightweight (< 500 KB), true in-process execution, RAM caching, single-file BF16 / Scaled-FP8 loader, Linux & Windows support, native `VIDEO` + VideoHelperSuite `IMAGE` I/O, and `MoBack Extract Anchor Frames` for Task C** — use the dedicated plugin repository:
+
+👉 **[ShaoDingBao/ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)**
 
 ```bash
-# Direct install into ComfyUI/custom_nodes/
-git clone https://github.com/Orange-3DV-Team/MoBack.git /path/to/ComfyUI/custom_nodes/MoBack
-pip install -r /path/to/ComfyUI/custom_nodes/MoBack/requirements.txt
-
-# Or keep an isolated Turbo environment
-ln -s /path/to/MoBack/comfyui /path/to/ComfyUI/custom_nodes/MoBack-Turbo
-cd /path/to/ComfyUI && MOBACK_TURBO_PYTHON=/path/to/MoBack/.venv/bin/python python main.py
+cd /path/to/ComfyUI/custom_nodes
+git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git
+pip install -r ComfyUI-MoBack/requirements.txt
 ```
 
-See **[comfyui/README.md](comfyui/README.md)** for weight placement and example workflows ([`text_edit.json`](comfyui/example_workflows/text_edit.json), [`keyframe_edit.json`](comfyui/example_workflows/keyframe_edit.json)).
+Legacy subprocess-isolated nodes also remain available in [`comfyui/`](comfyui/README.md) ([`text_edit.json`](comfyui/example_workflows/text_edit.json), [`bg_ref_edit.json`](comfyui/example_workflows/bg_ref_edit.json), [`keyframe_edit.json`](comfyui/example_workflows/keyframe_edit.json)).
 
 ---
 

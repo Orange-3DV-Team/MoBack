@@ -22,7 +22,36 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 folder_paths.add_model_folder_path("moback", str(Path(folder_paths.models_dir) / "moback"))
 
-MEMORY_FLAGS = {"resident": (), "offload_dit": ("--offload-dit",), "low_vram": ("--low-vram",)}
+MEMORY_FLAGS = {
+    "auto": None,
+    "low_vram": ("--low-vram",),
+    "offload_dit": ("--offload-dit",),
+    "resident": (),
+}
+
+_MISSING_TURBO_HINT = "<Put MoBack-Turbo folder in ComfyUI/models/moback/>"
+_MISSING_QWEN_HINT = "<Put Qwen3-VL-8B-Instruct folder in ComfyUI/models/text_encoders/>"
+
+
+def _resolve_memory_flags(memory_mode, offload_vae_cache, device):
+    if memory_mode != "auto":
+        flags = list(MEMORY_FLAGS[memory_mode])
+        if offload_vae_cache:
+            flags.append("--offload-vae-cache")
+        return flags, memory_mode in ("offload_dit", "low_vram")
+
+    vram_gib = torch.cuda.get_device_properties(device).total_memory / (1024**3)
+    if vram_gib >= 78.0:
+        flags = []
+    elif vram_gib >= 46.0:
+        flags = ["--offload-dit"]
+    elif vram_gib >= 23.0:
+        flags = ["--low-vram"]
+    else:
+        flags = ["--low-vram", "--offload-vae-cache"]
+    if offload_vae_cache and "--offload-vae-cache" not in flags:
+        flags.append("--offload-vae-cache")
+    return flags, vram_gib < 48.0
 
 
 def model_directories(category, marker):
@@ -44,17 +73,32 @@ class MoBackTurboModelLoader:
 
     @classmethod
     def INPUT_TYPES(cls):
+        turbo_choices = list(model_directories("moback", "query_contract.json")) or [_MISSING_TURBO_HINT]
+        qwen_choices = list(model_directories("text_encoders", "video_preprocessor_config.json")) or [
+            _MISSING_QWEN_HINT
+        ]
+        vae_choices = folder_paths.get_filename_list("vae") or ["<Put Wan2.1_VAE.pth in ComfyUI/models/vae/>"]
         return {
             "required": {
-                "turbo": (list(model_directories("moback", "query_contract.json")),),
-                "qwen": (list(model_directories("text_encoders", "video_preprocessor_config.json")),),
-                "vae": (folder_paths.get_filename_list("vae"),),
+                "turbo": (turbo_choices,),
+                "qwen": (qwen_choices,),
+                "vae": (vae_choices,),
             }
         }
 
     def select(self, turbo, qwen, vae):
-        bundle = model_directories("moback", "query_contract.json")[turbo]
-        encoder = model_directories("text_encoders", "video_preprocessor_config.json")[qwen]
+        turbo_map = model_directories("moback", "query_contract.json")
+        if turbo not in turbo_map:
+            raise FileNotFoundError(
+                f"MoBack-Turbo bundle '{turbo}' not found. Place it in ComfyUI/models/moback/MoBack-Turbo/."
+            )
+        qwen_map = model_directories("text_encoders", "video_preprocessor_config.json")
+        if qwen not in qwen_map:
+            raise FileNotFoundError(
+                f"Qwen3-VL directory '{qwen}' not found. Place Qwen3-VL-8B-Instruct in ComfyUI/models/text_encoders/."
+            )
+        bundle = turbo_map[turbo]
+        encoder = qwen_map[qwen]
         vae_path = folder_paths.get_full_path_or_raise("vae", vae)
         return ((bundle, encoder, vae_path),)
 
@@ -129,18 +173,26 @@ def turbo_python():
     configured = os.environ.get("MOBACK_TURBO_PYTHON")
     if configured:
         python = Path(configured).expanduser()
-        if not python.is_absolute() or not os.access(python, os.X_OK):
+        if not python.is_absolute() or not python.is_file():
             raise ValueError("MOBACK_TURBO_PYTHON must point to an executable Python using an absolute path.")
         return str(python)
-    local = ROOT / ".venv" / "bin" / "python"
-    return str(local) if local.is_file() else sys.executable
+    candidates = (
+        ROOT / ".venv" / "Scripts" / "python.exe",
+        ROOT / ".venv" / "bin" / "python",
+    )
+    for local in candidates:
+        if local.is_file():
+            return str(local)
+    return sys.executable
 
 
-def run_worker(command, work, device):
+def run_worker(command, work, device, *, expandable_segments=False):
     env = os.environ.copy()
     index = device.index if device.index is not None else torch.cuda.current_device()
     visible = env.get("CUDA_VISIBLE_DEVICES")
     env["CUDA_VISIBLE_DEVICES"] = visible.split(",")[index].strip() if visible else str(index)
+    if expandable_segments and "PYTORCH_ALLOC_CONF" not in env:
+        env["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
     mm.throw_exception_if_processing_interrupted()
     mm.free_memory(float("inf"), device)
     mm.soft_empty_cache()
@@ -269,6 +321,7 @@ class MoBackTurboEdit:
             )
             manifest = work / "job.jsonl"
             manifest.write_text(json.dumps(job) + "\n")
+            mem_flags, use_expandable = _resolve_memory_flags(memory_mode, offload_vae_cache, device)
             command = [
                 turbo_python(),
                 "-E",
@@ -276,8 +329,6 @@ class MoBackTurboEdit:
                 str(ROOT / "infer.py"),
                 "--model",
                 str(bundle),
-                "--lora",
-                str(bundle / "adapters"),
                 "--qwen",
                 str(qwen),
                 "--vae",
@@ -286,11 +337,12 @@ class MoBackTurboEdit:
                 str(manifest),
                 "--output",
                 str(work),
-                *MEMORY_FLAGS[memory_mode],
+                *mem_flags,
             ]
-            if offload_vae_cache:
-                command.append("--offload-vae-cache")
-            run_worker(command, work, device)
+            adapters_dir = bundle / "adapters"
+            if adapters_dir.is_dir():
+                command.extend(["--lora", str(adapters_dir)])
+            run_worker(command, work, device, expandable_segments=use_expandable)
             # VIDEO is lazy. Downstream nodes must be able to read it after the job exits.
             result = temp / f"moback-{uuid4().hex}.mp4"
             (work / "edit.mp4").rename(result)

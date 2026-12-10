@@ -11,7 +11,10 @@ def main():
         "--model", required=True, type=Path, help="MoBack-Turbo model directory"
     )
     parser.add_argument(
-        "--lora", required=True, type=Path, help="Directory of the paired Turbo LoRAs"
+        "--lora",
+        default=None,
+        type=Path,
+        help="Directory of the paired Turbo LoRAs (optional when using pre-merged single-file experts)",
     )
     parser.add_argument(
         "--qwen", required=True, type=Path, help="Local Qwen3-VL-8B-Instruct directory"

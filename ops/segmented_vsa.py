@@ -1,6 +1,5 @@
-"""Segment-aware packing around native FastVideo VSA (4x4x4 tiles).
+"""Segment-aware packing around native FastVideo VSA (4x4x4 tiles) with exact pure-PyTorch fallback.
 
-No mandatory condition edges, local windows, or alternate dense implementation.
 Q/K have already received the model's original RoPE before entering this module.
 """
 
@@ -9,6 +8,9 @@ from functools import lru_cache
 import math
 
 import torch
+import torch.nn.functional as F
+
+from ._triton import use_triton
 
 
 @dataclass(frozen=True)
@@ -67,22 +69,81 @@ def segmented_vsa_fused(q, k, v, gate, layout, sparsity):
     """Same native VSA, with fused layout transforms and output merge."""
     if not 0 <= sparsity < 1:
         raise ValueError("VSA sparsity must be in [0, 1)")
-    if q.shape[-1] not in (64, 128) or not q.is_cuda:
-        raise ValueError("Native VSA requires CUDA-compatible hardware and head dim 64/128")
-    if any(x.dtype != torch.bfloat16 for x in (q, k, v, gate)):
-        raise ValueError("Native VSA requires BF16 inputs")
     if q.shape[1] != layout.order.numel():
         raise ValueError("VSA layout does not match sequence length")
-    from .vsa_layout import pack_mean, merge
+    if use_triton(q):
+        if q.shape[-1] not in (64, 128):
+            raise ValueError("Native Triton VSA requires head dim 64/128")
+        if any(x.dtype != torch.bfloat16 for x in (q, k, v, gate)):
+            raise ValueError("Native Triton VSA requires BF16 inputs")
+    from .vsa_layout import merge, pack_mean
 
     packed, means = zip(*(pack_mean(x, layout) for x in (q, k, v)))
     fine, coarse = attend_packed(packed, means, layout, sparsity)
     return merge(fine, coarse, gate, layout.source, layout.restore)
 
 
+def _attend_packed_pytorch(packed, means, layout, sparsity):
+    """Exact pure-PyTorch block-sparse VSA fallback (Windows / non-Triton / CPU compatible).
+
+    Preserves the exact 4x4x4 top-k block selection, variable block size padding mask,
+    and coarse branch semantics of the FastVideo Triton kernel with bounded VRAM usage.
+    """
+    pq, pk, pv = packed
+    b, h, p, d = pq.shape
+    num_blocks = layout.block_sizes.numel()
+
+    scores = torch.matmul(means[0], means[1].transpose(-2, -1))
+    scores.mul_(d**-0.5)
+    topk = max(1, min(math.ceil((1 - sparsity) * num_blocks), num_blocks))
+    topk_idx = torch.topk(scores, topk, dim=-1, largest=True, sorted=False).indices
+    topk_idx, _ = torch.sort(topk_idx, dim=-1)
+    probs = scores.softmax(dim=-1)
+    del scores
+    coarse = torch.matmul(probs, means[2])
+    del probs
+
+    pq_blk = pq.view(b, h, num_blocks, 64, d)
+    pk_blk = pk.view(b, h, num_blocks, 64, d)
+    pv_blk = pv.view(b, h, num_blocks, 64, d)
+    block_sizes = layout.block_sizes.to(device=pq.device)
+    kv_valid = torch.arange(64, device=pq.device)[None, :] < block_sizes[:, None]
+
+    fine_blk = torch.empty_like(pq_blk)
+    kv_tokens = topk * 64
+    # Bound gathered KV working set (~64 MB in BF16 at D=128) while keeping SDPA well-batched.
+    q_chunk = max(1, min(num_blocks, 131072 // max(1, kv_tokens)))
+
+    for bi in range(b):
+        for hi in range(h):
+            q_h = pq_blk[bi, hi]
+            k_h = pk_blk[bi, hi]
+            v_h = pv_blk[bi, hi]
+            idx_h = topk_idx[bi, hi]
+            for qs in range(0, num_blocks, q_chunk):
+                qe = min(qs + q_chunk, num_blocks)
+                cq = qe - qs
+                idx_c = idx_h[qs:qe]
+                q_c = q_h[qs:qe].unsqueeze(1)
+                k_c = k_h[idx_c].reshape(cq, 1, kv_tokens, d)
+                v_c = v_h[idx_c].reshape(cq, 1, kv_tokens, d)
+                m_c = kv_valid[idx_c].reshape(cq, 1, 1, kv_tokens)
+                out_c = F.scaled_dot_product_attention(q_c, k_c, v_c, attn_mask=m_c)
+                fine_blk[bi, hi, qs:qe] = out_c.squeeze(1)
+
+    return fine_blk.view(b, h, p, d), coarse
+
+
 def attend_packed(packed, means, layout, sparsity):
-    from .fastvideo.fused_compress_topk import sparse_block_indices
+    if (
+        not use_triton(packed[0])
+        or packed[0].shape[-1] not in (64, 128)
+        or packed[0].dtype != torch.bfloat16
+    ):
+        return _attend_packed_pytorch(packed, means, layout, sparsity)
+
     from .fastvideo.block_sparse_attn import triton_block_sparse_attn_forward
+    from .fastvideo.fused_compress_topk import sparse_block_indices
 
     scores = torch.matmul(means[0], means[1].transpose(-2, -1))
     scores.mul_(packed[0].shape[-1] ** -0.5)

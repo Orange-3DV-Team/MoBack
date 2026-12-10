@@ -9,10 +9,13 @@ Adapted from FastVideo / FlashAttention-2 with:
 - Full 64-bit indexing across large sequences
 """
 
+import inspect
 import math
 import torch
 import triton
 import triton.language as tl
+
+_AUTOTUNE_KW = {"cache_results": True} if "cache_results" in inspect.signature(triton.autotune).parameters else {}
 
 try:
     from triton.tools.tensor_descriptor import TensorDescriptor as _TensorDescriptor
@@ -33,7 +36,7 @@ _bp_configs = [
 ]
 
 
-@triton.autotune(_tma_configs, key=["HEAD_DIM"], cache_results=True)
+@triton.autotune(_tma_configs, key=["HEAD_DIM"], **_AUTOTUNE_KW)
 @triton.jit
 def _attn_fwd_sparse_tma_packed(
     q_desc,
@@ -90,7 +93,7 @@ def _attn_fwd_sparse_tma_packed(
     o_desc.store([q_row, 0], acc.to(tl.bfloat16))
 
 
-@triton.autotune(_bp_configs, key=["HEAD_DIM"], cache_results=True)
+@triton.autotune(_bp_configs, key=["HEAD_DIM"], **_AUTOTUNE_KW)
 @triton.jit
 def _attn_fwd_sparse(
     Q,

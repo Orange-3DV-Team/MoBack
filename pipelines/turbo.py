@@ -7,7 +7,13 @@ from types import SimpleNamespace
 
 import torch
 
-from models.loading import load_expert, load_query, load_vae
+from models.loading import (
+    load_expert,
+    load_query,
+    load_vae,
+    read_expert_config,
+    resolve_turbo_experts,
+)
 from models.transformer import pixel_frame_to_vae_anchor
 from models.vae import encode_vae_reference_images, encode_vae_video
 from video_io.inputs import compute_pixel_alignment, load_inputs
@@ -101,7 +107,8 @@ def _prepare_job_media(job, vae, alignment, device):
 
 def encode(job, args, device):
     vae = load_vae(args, device)
-    config = json.loads((args.model / "low_noise_model/config.json").read_text())
+    high_path, low_path, _, _ = resolve_turbo_experts(args.model, getattr(args, "lora", None))
+    config = read_expert_config(low_path)
     alignment = compute_pixel_alignment(vae.config.spatial_compression_ratio, config["patch_size"])
     state = _prepare_job_media(job, vae, alignment, device)
     del vae
@@ -130,26 +137,35 @@ def encode(job, args, device):
 
 @torch.inference_mode()
 def run(args, jobs):
+    lora_dir = getattr(args, "lora", None)
+    high_path, low_path, high_lora, low_lora = resolve_turbo_experts(args.model, lora_dir)
+
     # Older weight directories carry additional version markers.
-    for root, metadata, field, expected in (
-        (args.model, "complete.json", "step", 4000),
-        (args.lora, "export.json", "label", "low-200"),
-    ):
-        path = root / metadata
+    marker_checks = [(args.model, "complete.json", "step", 4000)]
+    if lora_dir is not None:
+        marker_checks.append((lora_dir, "export.json", "label", "low-200"))
+    for root, metadata, field, expected in marker_checks:
+        path = Path(root) / metadata
         if path.exists() and json.loads(path.read_text()).get(field) != expected:
             raise ValueError(f"Weights in {root} do not match MoBack-Turbo")
-    for path in (
+
+    required_paths = [
         args.qwen,
         args.vae,
         args.model / "query_ema.safetensors",
-        args.lora / "high_noise_model.safetensors",
-        args.lora / "low_noise_model.safetensors",
-    ):
-        if not path.exists():
+        high_path,
+        low_path,
+    ]
+    if high_lora is not None:
+        required_paths.append(high_lora)
+    if low_lora is not None:
+        required_paths.append(low_lora)
+    for path in required_paths:
+        if not Path(path).exists():
             raise FileNotFoundError(path)
 
     device = torch.device("cuda", 0)
-    config = json.loads((args.model / "low_noise_model/config.json").read_text())
+    config = read_expert_config(low_path)
     offload_dit = getattr(args, "offload_dit", False) or getattr(args, "low_vram", False)
 
     # Stage-grouped execution loads each heavy component (VAE, Qwen3-VL, High/Low 14B DiT)
@@ -195,13 +211,17 @@ def run(args, jobs):
 
         # Phase 3 & 4: High-noise and low-noise DiT experts (loaded once per phase)
         schedulers = [LightX2VFourStep(device, shift=5) for _ in states]
-        for branch, steps in (("high", (0, 1)), ("low", (2, 3))):
+        expert_specs = (
+            ("high", (0, 1), high_path, high_lora),
+            ("low", (2, 3), low_path, low_lora),
+        )
+        for branch, steps, expert_path, expert_lora in expert_specs:
             print(f"Sampling with the {branch}-noise expert", flush=True)
             gc.collect()
             torch.cuda.empty_cache()
             model = load_expert(
-                args.model / f"{branch}_noise_model",
-                args.lora / f"{branch}_noise_model.safetensors",
+                expert_path,
+                expert_lora,
                 device,
                 offload=offload_dit,
             )

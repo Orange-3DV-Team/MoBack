@@ -592,6 +592,7 @@ class MoBackTransformer(nn.Module):
         self.time_projection = nn.Sequential(nn.SiLU(), nn.Linear(dim, 6 * dim))
         self.block_adapters = None
         self.offload_blocks = None
+        self.offload_scales = None
         self.blocks = nn.ModuleList(
             [
                 WanAttentionBlock(
@@ -792,15 +793,21 @@ class MoBackTransformer(nn.Module):
                 rope_freqs,
                 vsa_layout,
                 (first, end),
+                offload_scales=self.offload_scales,
             )
         else:
             for index, block in enumerate(self.blocks):
                 prune_slice = (first, end) if index == last_index else None
                 inputs = (hidden_states, modulation, context, rope_freqs, vsa_layout, prune_slice)
-                if self.block_adapters is None:
+                if self.block_adapters is None and self.offload_scales is None:
                     hidden_states = block(*inputs)
                 else:
-                    hidden_states = run_offloaded_block(block, self.block_adapters[index], inputs)
+                    hidden_states = run_offloaded_block(
+                        block,
+                        self.block_adapters[index] if self.block_adapters is not None else None,
+                        inputs,
+                        block_scales=self.offload_scales[index] if self.offload_scales is not None else None,
+                    )
                 del inputs
 
         target_tokens = self.head(hidden_states, time_embed)
@@ -866,6 +873,7 @@ class WanT2VTransformer(nn.Module):
         self.time_projection = nn.Sequential(nn.SiLU(), nn.Linear(dim, 6 * dim))
         self.block_adapters = None
         self.offload_blocks = None
+        self.offload_scales = None
         self.blocks = nn.ModuleList(
             [
                 WanAttentionBlock(

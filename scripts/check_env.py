@@ -21,7 +21,6 @@ from pathlib import Path
 REQUIRED_PACKAGES = (
     "torch",
     "torchvision",
-    "triton",
     "transformers",
     "diffusers",
     "peft",
@@ -29,13 +28,12 @@ REQUIRED_PACKAGES = (
     "safetensors",
     "numpy",
     "PIL",
-    "decord",
-    "func_timeout",
     "imageio",
     "einops",
     "requests",
 )
 
+OPTIONAL_ACCEL_PACKAGES = ("triton", "av", "decord", "func_timeout")
 OPTIONAL_HUB_PACKAGES = ("huggingface_hub", "modelscope")
 
 
@@ -102,7 +100,7 @@ def recommend_memory_flags(max_vram_gib: float | None) -> list[str]:
 
 def check_packages() -> dict[str, dict]:
     result = {}
-    for mod in (*REQUIRED_PACKAGES, *OPTIONAL_HUB_PACKAGES):
+    for mod in (*REQUIRED_PACKAGES, *OPTIONAL_ACCEL_PACKAGES, *OPTIONAL_HUB_PACKAGES):
         spec = importlib.util.find_spec(mod)
         info = {"installed": spec is not None, "required": mod in REQUIRED_PACKAGES}
         if spec is not None and mod in ("torch", "triton", "transformers", "diffusers", "peft", "accelerate"):
@@ -122,7 +120,12 @@ def check_weights(weights_root: Path) -> dict[str, dict]:
     turbo_root = weights_root / "MoBack-Turbo"
     qwen_dir = weights_root / "Qwen3-VL-8B-Instruct"
     wan_dir = weights_root / "Wan2.2-T2V-A14B"
-    vae_candidates = [weights_root / "Wan2.1_VAE.pth", wan_dir / "Wan2.1_VAE.pth"]
+    vae_candidates = [
+        weights_root / "Wan2.1_VAE.pth",
+        weights_root / "wan_2.1_vae.safetensors",
+        wan_dir / "Wan2.1_VAE.pth",
+        wan_dir / "wan_2.1_vae.safetensors",
+    ]
     vae_path = next((p for p in vae_candidates if p.is_file()), None)
 
     def missing_paths(items: list[tuple[str, Path, str]]) -> list[str]:
@@ -201,6 +204,8 @@ def main() -> None:
     disk_free_gib = round(shutil.disk_usage(disk_target).free / (1024**3), 1)
     packages = check_packages()
     missing_req = [k for k, v in packages.items() if v["required"] and not v["installed"]]
+    if not packages["av"]["installed"] and not packages["decord"]["installed"]:
+        missing_req.append("av (or decord)")
 
     report = {
         "os": platform.system(),

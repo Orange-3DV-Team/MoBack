@@ -1,28 +1,104 @@
-"""Frame-indexed video decoding and MP4 encoding."""
+"""Frame-indexed video decoding (Decord / PyAV / imageio) and MP4 encoding."""
 
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
-from decord import VideoReader
-from func_timeout import FunctionTimedOut, func_timeout
+
+try:
+    from decord import VideoReader as _DecordVideoReader
+except ImportError:
+    _DecordVideoReader = None
+
+try:
+    from func_timeout import FunctionTimedOut, func_timeout
+except ImportError:
+    FunctionTimedOut = None
+    func_timeout = None
 
 VIDEO_READER_TIMEOUT = 20
 
 
+class _PyAVVideoReader:
+    """Cross-platform frame-indexed video reader backed by PyAV (no decord required)."""
+
+    def __init__(self, path):
+        import av
+
+        self._path = str(path)
+        self._container = av.open(self._path)
+        if not self._container.streams.video:
+            self._container.close()
+            raise ValueError(f"No video stream found in {self._path}")
+        self._stream = self._container.streams.video[0]
+        self._stream.thread_type = "AUTO"
+
+        rate = self._stream.average_rate or self._stream.guessed_rate
+        self._fps = float(rate) if rate else 24.0
+
+        frames = int(self._stream.frames or 0)
+        if frames <= 0:
+            frames = sum(1 for _ in self._container.decode(video=0))
+            self._container.seek(0)
+        self._num_frames = frames
+
+    def __len__(self):
+        return self._num_frames
+
+    def get_avg_fps(self):
+        return self._fps
+
+    def get_batch(self, batch_index):
+        indices = [int(i) for i in batch_index]
+        if not indices:
+            raise ValueError("batch_index must be non-empty")
+        needed = set(indices)
+        max_idx = max(needed)
+        decoded = {}
+
+        self._container.seek(0)
+        for frame_idx, frame in enumerate(self._container.decode(video=0)):
+            if frame_idx in needed:
+                decoded[frame_idx] = frame.to_ndarray(format="rgb24")
+                if len(decoded) == len(needed):
+                    break
+            if frame_idx >= max_idx:
+                break
+
+        missing = needed - set(decoded)
+        if missing:
+            raise IndexError(
+                f"Failed to decode frame indices {sorted(missing)[:5]} from {self._path}"
+            )
+        return np.stack([decoded[i] for i in indices], axis=0)
+
+    def close(self):
+        if self._container is not None:
+            self._container.close()
+            self._container = None
+
+
 @contextmanager
 def video_reader(path, num_threads=2):
-    reader = VideoReader(path, num_threads=num_threads)
+    if _DecordVideoReader is not None:
+        reader = _DecordVideoReader(path, num_threads=num_threads)
+        try:
+            yield reader
+        finally:
+            del reader
+        return
+
+    reader = _PyAVVideoReader(path)
     try:
         yield reader
     finally:
-        del reader
+        reader.close()
 
 
-def get_video_reader_batch(video_reader, batch_index):
-    frames = video_reader.get_batch(batch_index).asnumpy()
-    return frames
+def get_video_reader_batch(reader, batch_index):
+    batch = reader.get_batch(batch_index)
+    return batch.asnumpy() if hasattr(batch, "asnumpy") else np.asarray(batch)
 
 
 def _validate_frame_indices(indices, total_frames):
@@ -42,6 +118,8 @@ def _validate_frame_indices(indices, total_frames):
 
 def read_video_frames(reader, indices, total_frames, path, timeout=VIDEO_READER_TIMEOUT):
     indices = _validate_frame_indices(indices, total_frames)
+    if func_timeout is None:
+        return get_video_reader_batch(reader, indices)
     try:
         return func_timeout(
             timeout,

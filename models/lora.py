@@ -1,9 +1,27 @@
-"""Turbo LoRA merging and double-buffered async per-block DiT offloading."""
+"""Turbo LoRA merging and double-buffered async per-block DiT offloading (BF16 & FP8)."""
 
 from concurrent.futures import ThreadPoolExecutor
 
 import torch
 from safetensors.torch import load_file
+
+_FP8_DTYPES = tuple(
+    dt for dt in (getattr(torch, "float8_e4m3fn", None), getattr(torch, "float8_e5m2", None)) if dt is not None
+)
+
+
+def is_fp8_tensor(tensor) -> bool:
+    return bool(_FP8_DTYPES) and tensor.dtype in _FP8_DTYPES
+
+
+def dequantize_tensor(tensor, scale=None, *, target_dtype=torch.bfloat16):
+    """Dequantize an FP8 (or scaled FP8) tensor to target_dtype."""
+    if not is_fp8_tensor(tensor):
+        return tensor if tensor.dtype == target_dtype else tensor.to(dtype=target_dtype)
+    if scale is None:
+        return tensor.to(dtype=target_dtype)
+    s = scale.to(device=tensor.device, dtype=torch.float32, non_blocking=True)
+    return (tensor.to(torch.float32) * s).to(dtype=target_dtype)
 
 
 def _adapter_pairs(model, path):
@@ -67,11 +85,12 @@ def merge_lightx2v(model, path, strength=1.0, merge_dtype="model"):
 
 
 @torch.no_grad()
-def prepare_block_offload(model, path, device):
-    """Keep CPU block weights untouched (instant mmap load) and group pinned LoRA adapters by block."""
+def prepare_block_offload(model, path, device, *, offload_scales=None):
+    """Keep CPU block weights untouched (instant mmap load, BF16 or FP8) and group pinned LoRA adapters."""
     for name, module in model.named_children():
         if name != "blocks":
             module.to(device)
+    model.offload_scales = offload_scales
     if path is None:
         model.block_adapters = None
         model.offload_blocks = [block.state_dict() for block in model.blocks]
@@ -98,13 +117,18 @@ def prepare_block_offload(model, path, device):
     model.offload_blocks = [block.state_dict() for block in model.blocks]
 
 
-def run_offloaded_block(block, adapters, inputs):
+def run_offloaded_block(block, adapters, inputs, *, block_scales=None):
     device = inputs[0].device
-    state = {
-        name: tensor.to(device, non_blocking=True) for name, tensor in block.state_dict().items()
-    }
-    for name, down, up, scale in adapters:
-        _merge_fp32(state[name], down, up, scale, 1.0)
+    scales = block_scales or {}
+    state = {}
+    for name, tensor in block.state_dict().items():
+        t = tensor.to(device, non_blocking=True)
+        if is_fp8_tensor(t):
+            t = dequantize_tensor(t, scales.get(name), target_dtype=torch.bfloat16)
+        state[name] = t
+    if adapters:
+        for name, down, up, scale in adapters:
+            _merge_fp32(state[name], down, up, scale, 1.0)
     return torch.func.functional_call(block, state, inputs, strict=True)
 
 
@@ -118,21 +142,31 @@ def run_offloaded_blocks(
     rope_freqs,
     vsa_layout,
     target_slice,
+    *,
+    offload_scales=None,
 ):
     """Stream CPU blocks onto GPU using 2-slot static GPU buffers + 2-slot pinned host staging.
 
-    - Zero upfront 28 GB pinning delay (instant load, only 2x 1-block pinned staging = ~1.4 GB RAM)
-    - Zero per-block GPU malloc or cross-stream allocator fragmentation (static 2-slot GPU pool)
-    - Overlaps CPU->pinned memcpy + pinned->GPU DMA + FP32 LoRA merge with previous block compute
+    Supports both BF16 and quantized FP8/scaled-FP8 CPU block weights:
+    - FP8 weights stay 1-byte/param in CPU RAM and during PCIe DMA, then dequantize to BF16
+      on the async copy stream into the static 2-slot GPU compute pool.
+    - Zero upfront 28 GB pinning delay and zero per-block GPU allocator fragmentation.
     """
     device = hidden_states.device
     num_blocks = len(blocks)
     last_index = num_blocks - 1
+    compute_dtype = hidden_states.dtype
 
     if device.type != "cuda" or num_blocks == 0:
         for index, block in enumerate(blocks):
             prune_slice = target_slice if index == last_index else None
-            state = {k: v.to(device, non_blocking=True) for k, v in offload_states[index].items()}
+            scales = offload_scales[index] if offload_scales is not None else {}
+            state = {}
+            for k, v in offload_states[index].items():
+                t = v.to(device, non_blocking=True)
+                if is_fp8_tensor(t):
+                    t = dequantize_tensor(t, scales.get(k), target_dtype=compute_dtype)
+                state[k] = t
             if block_adapters is not None:
                 for local_name, down, up, scale in block_adapters[index]:
                     _merge_fp32(state[local_name], down, up, scale, 1.0)
@@ -145,13 +179,34 @@ def run_offloaded_blocks(
             del state
         return hidden_states
 
-    # Allocate 2 static GPU slots on the compute stream (zero cross-stream fragmentation)
-    # and 2 reusable pinned host staging slots (~1.4 GB total host RAM).
     template = offload_states[0]
+    fp8_keys = {k for k, v in template.items() if is_fp8_tensor(v)}
+
+    # Compute slots always hold compute_dtype (BF16) for fast cuBLAS/Triton/SDPA kernels.
     gpu_slots = [
-        {k: torch.empty(v.shape, dtype=v.dtype, device=device) for k, v in template.items()}
+        {
+            k: torch.empty(v.shape, dtype=(compute_dtype if k in fp8_keys else v.dtype), device=device)
+            for k, v in template.items()
+        }
         for _ in range(2)
     ]
+    # Lightweight FP8 receive buffers (~350 MB per slot for 14B) only allocated for FP8 checkpoints.
+    gpu_fp8_slots = (
+        [
+            {k: torch.empty(template[k].shape, dtype=template[k].dtype, device=device) for k in fp8_keys}
+            for _ in range(2)
+        ]
+        if fp8_keys
+        else None
+    )
+    # Pre-stage tiny FP32 scales on GPU (a few KB total across all 40 blocks).
+    gpu_scales = None
+    if offload_scales is not None:
+        gpu_scales = [
+            {k: s.to(device=device, dtype=torch.float32) for k, s in block_s.items()}
+            for block_s in offload_scales
+        ]
+
     try:
         host_slots = [
             {k: torch.empty(v.shape, dtype=v.dtype, device="cpu", pin_memory=True) for k, v in template.items()}
@@ -180,9 +235,25 @@ def run_offloaded_blocks(
             if block_idx >= 2:
                 copy_stream.wait_event(gpu_done[slot])
             dst = gpu_slots[slot]
-            for k, v in src_dict.items():
-                dst[k].copy_(v, non_blocking=True)
-            dma_done[slot].record(copy_stream)
+            if fp8_keys:
+                fp8_dst = gpu_fp8_slots[slot]
+                b_scales = gpu_scales[block_idx] if gpu_scales is not None else {}
+                for k, v in src_dict.items():
+                    if k in fp8_keys:
+                        fp8_dst[k].copy_(v, non_blocking=True)
+                    else:
+                        dst[k].copy_(v, non_blocking=True)
+                dma_done[slot].record(copy_stream)
+                for k in fp8_keys:
+                    s = b_scales.get(k)
+                    if s is not None:
+                        dst[k].copy_((fp8_dst[k].to(torch.float32) * s).to(compute_dtype))
+                    else:
+                        dst[k].copy_(fp8_dst[k].to(compute_dtype))
+            else:
+                for k, v in src_dict.items():
+                    dst[k].copy_(v, non_blocking=True)
+                dma_done[slot].record(copy_stream)
             if block_adapters is not None:
                 for local_name, down, up, scale in block_adapters[block_idx]:
                     _merge_fp32(dst[local_name], down, up, scale, 1.0)
@@ -190,7 +261,6 @@ def run_offloaded_blocks(
 
     if host_slots is not None:
         with ThreadPoolExecutor(max_workers=1) as pool:
-            # Stage block 0 synchronously, kick off its H2D DMA, and immediately stage block 1 in background.
             _stage_host(0, 0)
             _enqueue_gpu(0, 0, host_slots[0])
             pending_future = pool.submit(_stage_host, 1, 1) if num_blocks > 1 else None
@@ -199,8 +269,6 @@ def run_offloaded_blocks(
                 slot = index & 1
                 next_idx = index + 1
                 if next_idx < num_blocks:
-                    # Wait for background host staging of next_idx (almost always already done!)
-                    # then kick off its async GPU DMA + LoRA merge on copy_stream.
                     pending_future.result()
                     next_slot = next_idx & 1
                     _enqueue_gpu(next_idx, next_slot, host_slots[next_slot])
@@ -231,5 +299,5 @@ def run_offloaded_blocks(
             del inputs
         compute_stream.wait_stream(copy_stream)
 
-    del gpu_slots, host_slots
+    del gpu_slots, gpu_fp8_slots, host_slots
     return hidden_states
