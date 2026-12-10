@@ -44,7 +44,7 @@
 
 ## Overview
 
-**MoBack** is a unified, end-to-end video background replacement framework that synthesizes new dynamic backgrounds and harmonizes foreground illumination while preserving subject identity and motion—without external matting or masks. This repository provides **MoBack-Turbo** (4-step distilled inference with Video Sparse Attention and custom Triton kernels) and the **Stage-1 aligned MLLM–DiT T2V pipeline**.
+**MoBack** is an end-to-end video background replacement framework that synthesizes dynamic backgrounds and harmonizes foreground lighting while preserving subject identity and motion, without external matting or masks. This repository provides 4-step **MoBack-Turbo** inference and the **Stage-1 MLLM–DiT T2V pipeline**.
 
 | Task | Guidance Mode | Required Inputs |
 | :---: | :--- | :--- |
@@ -56,9 +56,9 @@
   <img src="assets/moback_method.webp" alt="MoBack Architecture" width="100%">
 </p>
 
-- **Stage 1 (MLLM–DiT Alignment):** Aligns `Qwen3-VL-8B-Instruct` (rank-64 LoRA + learnable queries + 2-layer MLP connector) to `Wan2.2-T2V-A14B` via multi-task pre-training and vision-based knowledge distillation from `umT5`.
-- **Stage 2 (Unified Editing):** Concatenates reference, target, and source latents along the frame axis with frame-aligned 3D RoPE, reference type embedding ($E_r$), and subframe anchor embedding ($E_s$), trained on **MoBack-100K** (`105,191` pairs).
-- **MoBack-Turbo:** Applies 4×4×4 segment-aware VSA and phased distribution-matching distillation across high/low-noise experts (`2 + 2` steps, `guidance = 1`).
+- **Stage 1 — MLLM–DiT Alignment:** Aligns `Qwen3-VL-8B-Instruct` to `Wan2.2-T2V-A14B` via rank-64 LoRA, learnable queries, a 2-layer MLP connector, and vision-based distillation from `umT5`.
+- **Stage 2 — Unified Editing:** Concatenates reference, target, and source latents along the frame axis with frame-aligned 3D RoPE, reference-type embedding $E_r$, and subframe-anchor embedding $E_s$, trained on **MoBack-100K** (`105,191` pairs).
+- **MoBack-Turbo:** Applies 4×4×4 segment-aware VSA and phased distribution-matching distillation across high/low-noise experts in `2 + 2` steps.
 
 ---
 
@@ -66,7 +66,7 @@
 
 ### One-Sentence AI Agent Setup
 
-Let an AI coding agent (**Claude Code**, **Codex**, **Antigravity**, **Cursor**, **Gemini CLI**, **Windsurf**) deploy everything automatically using [`AGENTS.md`](AGENTS.md) and [`scripts/check_env.py`](scripts/check_env.py):
+Let an AI coding agent deploy everything automatically using [`AGENTS.md`](AGENTS.md) and [`scripts/check_env.py`](scripts/check_env.py):
 
 ```text
 Clone https://github.com/Orange-3DV-Team/MoBack (or use this checkout), read AGENTS.md, run python3 scripts/check_env.py --weights weights --check-mirrors --json, install the matching CUDA PyTorch environment, download the required weights from the fastest reachable hub (Hugging Face / HF-Mirror / ModelScope), pick the right VRAM flags for my GPU, and run a verification smoke test.
@@ -98,14 +98,14 @@ python infer.py --help
 
 ### Model Weights
 
-| CLI&nbsp;Flag | Component | Hugging&nbsp;Face | ModelScope | Expected Contents |
+| CLI&nbsp;Flag | Component | Hugging&nbsp;Face | ModelScope | Contents |
 | :--- | :--- | :---: | :---: | :--- |
 | <code>-&#8288;-&#8288;model</code> | **MoBack-Turbo bundle** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo) | `high_noise_model/`, `low_noise_model/`, `query_contract.json`, `query_ema.safetensors` |
-| *(Single-File)* | **Pre-merged BF16 / Scaled-FP8** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `comfyui/moback_turbo_{high,low}_{fp8_e4m3fn_scaled,bf16}.safetensors` *(LoRA merged)* |
-| <code>-&#8288;-&#8288;lora</code> | **Paired Turbo LoRAs** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/adapters) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `adapters/high_noise_model.safetensors`, `adapters/low_noise_model.safetensors` *(in bundle)* |
-| <code>-&#8288;-&#8288;conditioner</code> | **Stage-1 KD T2V conditioner** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/stage1_t2v) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `stage1_t2v/query_conditioner.safetensors` (`845 MB`), `query_contract.json` *(in bundle)* |
-| <code>-&#8288;-&#8288;qwen</code> | **Qwen3-VL-8B-Instruct** | 🤗&nbsp;[Download](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/Qwen/Qwen3-VL-8B-Instruct) | Complete local directory (weights, tokenizer, video processor, chat template) |
-| <code>-&#8288;-&#8288;vae</code>&nbsp;/&nbsp;<code>-&#8288;-&#8288;wan</code> | **Wan2.2-T2V-A14B & VAE** | 🤗&nbsp;[Download](https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/Wan-AI/Wan2.2-T2V-A14B) | `Wan2.1_VAE.pth` (plus `high_noise_model/` & `low_noise_model/` for Stage-1 T2V) |
+| `Single-File` | **Pre-merged BF16 / Scaled-FP8** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `comfyui/moback_turbo_{high,low}_{fp8_e4m3fn_scaled,bf16}.safetensors` |
+| <code>-&#8288;-&#8288;lora</code> | **Paired Turbo LoRAs** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/adapters) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `adapters/high_noise_model.safetensors`, `adapters/low_noise_model.safetensors` |
+| <code>-&#8288;-&#8288;conditioner</code> | **Stage-1 KD T2V conditioner** | 🤗&nbsp;[Download](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/stage1_t2v) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) | `stage1_t2v/query_conditioner.safetensors`, `query_contract.json` (`845 MB`) |
+| <code>-&#8288;-&#8288;qwen</code> | **Qwen3-VL-8B-Instruct** | 🤗&nbsp;[Download](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/Qwen/Qwen3-VL-8B-Instruct) | Full local checkpoint directory |
+| <code>-&#8288;-&#8288;vae</code>&nbsp;/&nbsp;<code>-&#8288;-&#8288;wan</code> | **Wan2.2-T2V-A14B & VAE** | 🤗&nbsp;[Download](https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B) | 🤖&nbsp;[Download](https://www.modelscope.cn/models/Wan-AI/Wan2.2-T2V-A14B) | `Wan2.1_VAE.pth`, plus `high_noise_model/` & `low_noise_model/` for T2V |
 
 ```bash
 # Hugging Face (full bundle, or add --include "stage1_t2v/*" for the 845 MB T2V conditioner only)
@@ -135,9 +135,9 @@ weights/
 
 ## Inference
 
-### 1. Background Replacement (`infer.py`)
+### 1. Background Replacement — `infer.py`
 
-Edit [`examples/jobs.jsonl`](examples/jobs.jsonl) (one JSON object per line, zero-based frame indices) and run:
+Edit [`examples/jobs.jsonl`](examples/jobs.jsonl) and run:
 
 ```jsonl
 {"id": "task_a", "task": "A", "source_video": "/path/to/source.mp4", "prompt": "Replace the background with a sunlit garden.", "num_frames": 49}
@@ -166,12 +166,11 @@ python edit_keyframes.py --config examples/keyframes.json --output results/keyfr
 
 </details>
 
-### 2. Stage-1 Text-to-Video (`infer_t2v.py`)
+### 2. Stage-1 Text-to-Video — `infer_t2v.py`
 
-Run pure T2V with our Stage-1 KD conditioner (`stage1_t2v/`, VBench **82.61**) + frozen native `Wan2.2-T2V-A14B` (skips the vision tower and requires no `umT5`):
+Run pure T2V with the **Stage-1 KD conditioner** (VBench **82.61**) and native `Wan2.2-T2V-A14B`, without `umT5`:
 
 ```bash
-# Single prompt (or replace --prompt/--id with --manifest examples/t2v.jsonl)
 CUDA_VISIBLE_DEVICES=0 python infer_t2v.py \
   --wan weights/Wan2.2-T2V-A14B --conditioner weights/MoBack-Turbo/stage1_t2v \
   --qwen weights/Qwen3-VL-8B-Instruct \
@@ -180,20 +179,20 @@ CUDA_VISIBLE_DEVICES=0 python infer_t2v.py \
   --output results/t2v
 ```
 
-Defaults match the paper VBench protocol (`--sampler unipc --steps 20 --shift 12.0 --guidance-scale 5.0 --boundary 0.875`). Also supports `--sampler euler` and optional 4-step Wan2.2-Lightning `--lora` (auto-switches to `lightx2v`, `4` steps, `guidance = 1.0`).
+Defaults follow the VBench setup: `--sampler unipc --steps 20 --shift 12.0 --guidance-scale 5.0 --boundary 0.875`. Also supports `--manifest examples/t2v.jsonl`, `--sampler euler`, and 4-step Wan2.2-Lightning `--lora`.
 
 <a id="lower-gpu-memory-use"></a>
 
 ### 3. Memory Optimization
 
-Both `infer.py` and `infer_t2v.py` support GPU memory offloading flags (set `PYTORCH_ALLOC_CONF=expandable_segments:True` on tight GPUs):
+Both `infer.py` and `infer_t2v.py` support GPU memory offloading flags:
 
 | CLI Flags | Active GPU Footprint | Recommended GPU |
 | :--- | :--- | :--- |
-| *(Default)* | Resident `Qwen3-VL`, then one resident DiT expert | `>= 80 GB` (H100 / H200 / RTX PRO 6000) |
-| `--offload-dit` | Resident `Qwen3-VL`, then double-buffered **1 DiT block** at a time | `48–79 GB` (A6000 / L40S) |
-| `--low-vram` | **1 Qwen decoder layer** at a time + **1 DiT block** at a time | `24–47 GB` (RTX 4090 / 5090 / 3090) |
-| `--low-vram --offload-vae-cache` | Same as above + offloads VAE causal frame cache to CPU RAM | `< 24 GB` |
+| Default | Resident `Qwen3-VL`, then one resident DiT expert | `>= 80 GB` — H100 / H200 / RTX PRO 6000 |
+| `--offload-dit` | Resident `Qwen3-VL`, then double-buffered **1 DiT block** at a time | `48–79 GB` — A6000 / L40S |
+| `--low-vram` | **1 Qwen decoder layer** + **1 DiT block** at a time | `24–47 GB` — RTX 4090 / 5090 / 3090 |
+| `--low-vram --offload-vae-cache` | Above + CPU VAE temporal cache offload | `< 24 GB` |
 
 ---
 
@@ -236,8 +235,8 @@ If you find MoBack useful in your research or applications, please consider citi
 
 - **[Wan](https://github.com/Wan-Video/Wan2.1)** & **[VideoX-Fun](https://github.com/aigc-apps/VideoX-Fun)** — Wan DiT backbone and causal 3D VAE
 - **[LightX2V](https://github.com/ModelTC/LightX2V)** — Four-step distillation schedule and LoRA conventions
-- **[FastVideo](https://github.com/hao-ai-lab/FastVideo)** — Forward Triton block-sparse attention kernels (adapted from commit [`10bdf5e`](https://github.com/hao-ai-lab/FastVideo/commit/10bdf5e076b8b2a0152a365bd0f0ebb4c7230a04); see [`ops/fastvideo/LICENSE`](ops/fastvideo/LICENSE))
+- **[FastVideo](https://github.com/hao-ai-lab/FastVideo)** — Forward Triton block-sparse attention kernels, adapted from [`10bdf5e`](https://github.com/hao-ai-lab/FastVideo/commit/10bdf5e076b8b2a0152a365bd0f0ebb4c7230a04) · [`LICENSE`](ops/fastvideo/LICENSE)
 - **[FlowPortal](https://github.com/gaowenshuo/FlowPortalRelease)** — Residual-corrected flow framework used in synthetic training pair construction for MoBack-100K
-- **[AVE](https://github.com/wangf3014/AVE)** ([paper](https://arxiv.org/abs/2610.11037)) — Multi-turn in-context keyframe editing paradigm (*Transforming Image Editors into Video Editors*) that inspired our Task C keyframe helper (`edit_keyframes.py`)
+- **[AVE](https://github.com/wangf3014/AVE)** · 📄 [arXiv:2610.11037](https://arxiv.org/abs/2610.11037) — Multi-turn in-context keyframe editing paradigm that inspired [`edit_keyframes.py`](edit_keyframes.py)
 
 Pretrained model weights are subject to their respective licenses. This codebase is released under the **[Apache License 2.0](LICENSE)**.
