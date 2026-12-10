@@ -9,7 +9,7 @@
   <a href="https://arxiv.org/abs/2612.03507"><img src="https://img.shields.io/badge/arXiv-2612.03507-B31B1B?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv:2612.03507"></a>
   <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-MoBack--Turbo-FFD21E?style=flat-square" alt="Hugging Face: MoBack-Turbo"></a>
   <a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20ModelScope-MoBack--Turbo-624AFF?style=flat-square" alt="ModelScope: MoBack-Turbo"></a>
-  <a href="comfyui/README.md"><img src="https://img.shields.io/badge/ComfyUI-Supported-2C78FF?style=flat-square" alt="ComfyUI Supported"></a>
+  <a href="https://github.com/ShaoDingBao/ComfyUI-MoBack"><img src="https://img.shields.io/badge/ComfyUI-ComfyUI--MoBack-2C78FF?style=flat-square" alt="ComfyUI-MoBack"></a>
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/PyTorch-2.12+-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch 2.12+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-FF8000?style=flat-square" alt="License: Apache 2.0"></a>
@@ -36,7 +36,7 @@
 
 - **[2026-12-10]** Released pre-merged single-file **BF16 & Scaled-FP8** checkpoints ([HF `comfyui/`](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) · [ModelScope `comfyui/`](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files)), Windows / pure-PyTorch VSA fallback (no `decord` required), single-file export script ([`scripts/export_single_file.py`](scripts/export_single_file.py)), and the standalone native in-process ComfyUI plugin **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)**!
 - **[2026-12-02]** Released the technical report on [arXiv (2612.03507)](https://arxiv.org/abs/2612.03507)!
-- **[2026-12-01]** Open-sourced **MoBack-Turbo** — 4-step background replacement code, pretrained weights on [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) & [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo), [Project Page](https://orange-3dv-team.github.io/MoBack/), and native [ComfyUI](comfyui/README.md) nodes.
+- **[2026-12-01]** Open-sourced **MoBack-Turbo** — 4-step background replacement code, pretrained weights on [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) & [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo), [Project Page](https://orange-3dv-team.github.io/MoBack/), and native [ComfyUI](https://github.com/ShaoDingBao/ComfyUI-MoBack) nodes.
 - **[2026-12-01]** Released the **Stage-1 Vision-based KD T2V conditioner** (`stage1_t2v/`, `845 MB`, VBench **82.61**) and standalone T2V pipeline (`infer_t2v.py`) for native `Wan2.2-T2V-A14B`.
 - **[2026-12-01]** Major inference optimizations: fused Triton kernels (TMA block-sparse VSA, fused AdaLN/residual-norm, RMSNorm+RoPE+pack, channels-last 3D VAE), double-buffered async DiT block offloading (`--offload-dit` / `--low-vram`), and one-sentence AI agent deployment ([`AGENTS.md`](AGENTS.md)).
 
@@ -208,8 +208,6 @@ cd /path/to/ComfyUI/custom_nodes
 git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git
 pip install -r ComfyUI-MoBack/requirements.txt
 ```
-
-Legacy subprocess-isolated nodes also remain available in [`comfyui/`](comfyui/README.md) ([`text_edit.json`](comfyui/example_workflows/text_edit.json), [`bg_ref_edit.json`](comfyui/example_workflows/bg_ref_edit.json), [`keyframe_edit.json`](comfyui/example_workflows/keyframe_edit.json)).
 
 ---
 

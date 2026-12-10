@@ -12,7 +12,7 @@ MoBack supports three user workflows. If the user's request does not specify whi
 | :--- | :--- | :--- | :--- |
 | **MoBack-Turbo Background Replacement** (Tasks A / B / C) | `infer.py` | `MoBack-Turbo` (~65 GB, includes `adapters/`), `Qwen3-VL-8B-Instruct` (~18 GB), `Wan2.1_VAE.pth` (~0.5 GB) | ~90 GB |
 | **Stage-1 Aligned T2V** (Text-to-Video) | `infer_t2v.py` | `MoBack-Turbo/stage1_t2v/` (~0.85 GB), `Qwen3-VL-8B-Instruct` (~18 GB), `Wan2.2-T2V-A14B` (~60 GB) | ~85 GB |
-| **ComfyUI Custom Nodes** | `comfyui/` | Same as MoBack-Turbo + existing ComfyUI installation (`0.23.0+`) | ~90 GB |
+| **ComfyUI Custom Nodes** | [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) | Single-file BF16/FP8 (`comfyui/`) or sharded bundle + existing ComfyUI installation | ~50–90 GB |
 
 > **Guardrail:** Always check free disk space first (`python3 scripts/check_env.py --json`) and confirm with the user before downloading `>10 GB` of checkpoints if disk headroom is tight or the target directory is unclear.
 
@@ -158,13 +158,15 @@ CUDA_VISIBLE_DEVICES=0 .venv/bin/python infer_t2v.py \
 
 ### ComfyUI Integration (If Requested)
 
+ComfyUI nodes live in the dedicated standalone repository **[ShaoDingBao/ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)**:
+
 ```bash
-ln -s "$(pwd)/comfyui" /path/to/ComfyUI/custom_nodes/MoBack-Turbo
-# Link weights into ComfyUI/models/{moback/MoBack-Turbo,text_encoders/Qwen3-VL-8B-Instruct,vae/Wan2.1_VAE.pth}
-# Launch ComfyUI with: MOBACK_TURBO_PYTHON="$(pwd)/.venv/bin/python" python main.py
+cd /path/to/ComfyUI/custom_nodes
+git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git
+pip install -r ComfyUI-MoBack/requirements.txt
 ```
 
-See `comfyui/README.md` for full ComfyUI layout and workflow files.
+See [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#readme) for single-file BF16/FP8 weight placement and Task A/B/C workflow files.
 
 ---
 
