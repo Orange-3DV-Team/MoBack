@@ -562,24 +562,30 @@ const TABLES = {
 
 const I18N = {
   en: {
-    "nav.overview": "Overview",
-    "nav.gallery": "Results",
+    "footage": "Opening footage from Mixkit ↗",
+    "abstract.label": "Read the abstract",
+    "nav.overview": "Research",
+    "nav.gallery": "Gallery",
     "nav.method": "Method",
     "nav.dataset": "Dataset",
     "nav.benchmarks": "Benchmarks",
-    "nav.cite": "Citation",
+    "nav.cite": "Cite",
 
-    "hero.badge": "arXiv:2612.03507 · Paper, Code & Weights Available",
-    "hero.title": "End-to-End Video Background Replacement with Versatile Guidance",
-    "hero.subtitle": "Unified text, background-image, and reference-frame conditioning in a single MLLM-to-DiT framework—preserving foreground performance while harmonizing illumination.",
+    "take.tagline": "MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.",
+    "take.copy": "Copy prompt",
+    "take.start": "Get started",
+    "take.before": "Original",
+    "take.error": "Unable to load the clip. Try a different scene or watch the film below.",
+    "hero.title": "MoBack-Turbo in action",
+    "hero.institutions": "Affiliations & contributions",
+    "cta.code": "Code",
+    "overview.turbo": "The four opening shots use MoBack-Turbo. Each starts with a video and a text prompt, without a hand-drawn mask. Drag the divider to compare the lighting and motion frame by frame.",
     "hero.notes": "* Equal contribution · ‡ Project leader · † Corresponding author",
 
-    "cta.watchFilm": "Watch Project Film",
-    "cta.paper": "arXiv Paper",
-    "cta.code": "Code (GitHub)",
+    "cta.watchFilm": "Watch film",
+    "cta.paper": "Paper",
     "cta.hf": "Hugging Face",
     "cta.modelscope": "ModelScope",
-    "cta.gallery": "Gallery",
 
     "cinema.unmute": "Enable Sound",
 
@@ -592,27 +598,28 @@ const I18N = {
     "strip.speed": "14–78× Faster Inference (49f 720p, H200)",
     "strip.data": "Curated Source–Target Training Pairs",
 
-    "sec.overview": "Overview",
-    "sec.gallery": "Visual Gallery",
+    "sec.overview": "Research",
+    "sec.gallery": "Gallery",
     "sec.method": "Methodology",
     "sec.dataset": "Dataset",
     "sec.benchmarks": "Benchmarks",
-    "sec.cite": "Citation",
+    "sec.cite": "Reference",
 
-    "overview.title": "Abstract & Unified Guidance",
+    "overview.title": "Behind MoBack",
     "abstract.body": "Video background replacement is an essential task in post-production, film, and animation, yet most existing methods handle only a single conditioning modality or rely on brittle pre-processing pipelines. <strong>MoBack</strong> unifies textual instructions (Task A), background reference images (Task B), and edited reference frames (Task C) in a single end-to-end model while faithfully preserving foreground performance. We adopt a Multi-modal Large Language Model (Qwen3-VL) aligned with a text-to-video Diffusion Transformer (Wan DiT) via multi-task pre-training and vision-based knowledge distillation from umT5, and introduce learnable reference type (<em>E</em><sub>r</sub>) and subframe anchor (<em>E</em><sub>s</sub>) embeddings for precise spatial and temporal control. Built upon MoBack-100K (105,191 pairs), MoBack and its accelerated variant MoBack-Turbo establish strong results across MoBack-Bench and OpenVE-Bench.",
 
-    "taskA.title": "Text-Guided Replacement",
+    "taskA.title": "Text prompts",
     "taskA.desc": "Synthesizes dynamic environments, atmosphere, and physically plausible foreground relighting directly from natural-language prompts—no external matting required.",
     "taskA.io": "Source Video + Text Instruction",
-    "taskB.title": "Background-Image Conditioned",
+    "taskB.title": "Background images",
     "taskB.desc": "Grounds foreground subjects into 1–3 target background photographs with coherent camera perspective, ambient lighting, and contact shadows.",
     "taskB.io": "Source Video + Instruction + 1–3 BG Images",
-    "taskC.title": "Reference-Frame Propagation",
+    "taskC.title": "Edited keyframes",
     "taskC.desc": "Propagates 1–3 edited full frames cleanly across the shot via learnable subframe anchor embeddings inside compressed VAE temporal groups.",
     "taskC.io": "Source Video + Instruction + 1–3 Edited Frames",
 
-    "ui.enlarge": "Click to enlarge",
+    "ui.enlarge": "Enlarge figure",
+    "ui.fit": "Fit",
     "ui.copy": "Copy",
     "ui.copied": "Copied",
     "ui.prompt": "Prompt",
@@ -624,13 +631,13 @@ const I18N = {
     "fig3.cap": "<strong>Figure 3.</strong> Composition of <strong>MoBack-100K</strong> across Unreal Engine renderings (30,875), real production pairs (3,844), and semi-synthetic pairs (70,472), spanning diverse camera motions and lighting attributes.",
     "fig4.cap": "<strong>Figure 4.</strong> Qualitative comparisons on MoBack-Bench for Task A (top), Task B (middle), and Task C (bottom), illustrating coherent foreground relighting and accurate reference propagation.",
 
-    "gallery.title": "Visual Results Across Guidance Modes",
-    "gallery.desc": "Unseen classic feature-film clips and real-world live-action production footage across Task A, Task B, and Task C.",
+    "gallery.title": "More ways to direct a scene",
+    "gallery.desc": "Compare text prompts, background images and edited keyframes on real footage.",
     "gallery.viewTheater": "Focus",
     "gallery.viewStack": "All 3",
     "gallery.fullPrompt": "Full conditioning prompt",
 
-    "method.title": "Methodology & Architecture",
+    "method.title": "Model architecture",
     "method.desc": "Bridging Qwen3-VL multimodal reasoning with Wan DiT via two-stage alignment, reference embeddings, and MoBack-Turbo distillation.",
     "step1.tag": "Stage 1 · MLLM–DiT Alignment",
     "step1.title": "Multi-Task Pre-training & Vision KD",
@@ -657,7 +664,7 @@ const I18N = {
     "kpi.ue": "Unreal Engine · 30,875 (29.3%)",
     "kpi.real": "Real Production · 3,844 (3.7%)",
 
-    "eval.title": "Benchmarks & Comparisons",
+    "eval.title": "How MoBack compares",
     "eval.desc": "Evaluated against recent academic and commercial video editing models on MoBack-Bench and OpenVE-Bench.",
     "eval.glossaryBtn": "Metric Legend",
     "eval.glossaryBody": "<span><strong>CA</strong> Condition Alignment</span><span><strong>FP</strong> Foreground Preservation</span><span><strong>FH</strong> Foreground Harmonization</span><span><strong>VQ</strong> Visual Quality</span><span><strong>TM</strong> Temporal Motion</span><span><strong>DINO-P</strong> Foreground Identity</span><span><strong>PCK</strong> Pose Keypoint Accuracy</span><span><strong>Ins / Cons</strong> Instruction &amp; Consistency</span>",
@@ -666,32 +673,38 @@ const I18N = {
     "base.title": "Side-by-Side Video Comparisons vs. Baselines",
     "base.desc": "Direct dynamic comparison of MoBack-Base and MoBack-Turbo against commercial and academic baselines on MoBack-Bench and OpenVE-Bench.",
 
-    "cite.title": "Citation",
+    "cite.title": "Cite MoBack",
     "cite.desc": "If MoBack is useful in your research or production workflow, please consider citing our work.",
 
     "footer.tag": "End-to-End Video Background Replacement with Versatile Guidance",
-    "footer.license": "Licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener\">Apache License 2.0</a> · Built upon Wan, VideoX-Fun, LightX2V, and FastVideo.",
+    "footer.license": "Code licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener\">Apache License 2.0</a> · Built upon Wan, VideoX-Fun, LightX2V, and FastVideo.",
     "footer.top": "Back to top ↑"
   },
   zh: {
-    "nav.overview": "概览",
-    "nav.gallery": "效果展示",
+    "footage": "首屏素材来自 Mixkit ↗",
+    "abstract.label": "展开论文摘要",
+    "nav.overview": "研究",
+    "nav.gallery": "案例",
     "nav.method": "方法",
     "nav.dataset": "数据集",
     "nav.benchmarks": "评测对比",
-    "nav.cite": "学术引用",
+    "nav.cite": "引用",
 
-    "hero.badge": "arXiv:2612.03507 · 论文、代码与权重现已开放",
-    "hero.title": "支持多模态灵活引导的端到端视频背景替换模型",
-    "hero.subtitle": "在单一 MLLM–DiT 端到端架构中统一融合文本指令、背景参考图与编辑关键帧——完整保留前景表演的同时实现自然重打光。",
+    "take.tagline": "MoBack-Turbo 用四步完成视频换景和主体重打光。输入文字、背景图或编辑过的关键帧即可，无需手绘蒙版。",
+    "take.copy": "复制提示词",
+    "take.start": "开始使用",
+    "take.before": "原片",
+    "take.error": "视频加载失败，请切换镜头或观看下方完整演示。",
+    "hero.title": "MoBack-Turbo 实拍演示",
+    "hero.institutions": "作者单位与贡献",
+    "cta.code": "代码",
+    "overview.turbo": "首屏四个镜头都由 MoBack-Turbo 生成。输入一段视频和一句描述，无需手绘蒙版。拖动分割线可以逐帧对比人物动作和光影变化。",
     "hero.notes": "* 共同第一作者 · ‡ 项目负责人 · † 通讯作者",
 
-    "cta.watchFilm": "有声观看宣传片",
-    "cta.paper": "arXiv 论文",
-    "cta.code": "代码仓库 (GitHub)",
+    "cta.watchFilm": "观看短片",
+    "cta.paper": "论文",
     "cta.hf": "模型 (Hugging Face)",
     "cta.modelscope": "模型 (ModelScope)",
-    "cta.gallery": "效果画廊",
 
     "cinema.unmute": "开启声音",
 
@@ -704,27 +717,28 @@ const I18N = {
     "strip.speed": "14–78× 极速推理（49 帧 720p，H200）",
     "strip.data": "精选高质量源-目标视频对总量",
 
-    "sec.overview": "研究概览",
-    "sec.gallery": "视觉画廊",
+    "sec.overview": "研究",
+    "sec.gallery": "案例",
     "sec.method": "方法架构",
     "sec.dataset": "数据集",
     "sec.benchmarks": "基准评测",
-    "sec.cite": "学术引用",
+    "sec.cite": "文献",
 
-    "overview.title": "摘要与统一引导范式",
+    "overview.title": "MoBack 背后的研究",
     "abstract.body": "视频背景替换在影视后期与动画制作中至关重要，但现有方法往往只支持单一条件输入或依赖脆弱的预处理管线。<strong>MoBack</strong> 在单一端到端模型中统一支持文本指令（Task A）、背景参考图（Task B）与编辑关键帧（Task C），并充分保留前景表演与运动。我们通过多任务预训练与基于 umT5 的视觉知识蒸馏，将多模态大模型（Qwen3-VL）与视频扩散 Transformer（Wan DiT）对齐，并在参考图 token 上引入可学习的参考类型嵌入（<em>E</em><sub>r</sub>）与子帧锚点嵌入（<em>E</em><sub>s</sub>），实现精准的时空控制。基于构建的 105,191 对 MoBack-100K 数据集，MoBack 及其高效推理版本 MoBack-Turbo 在 MoBack-Bench 和 OpenVE-Bench 上均取得领先效果。",
 
-    "taskA.title": "文本指令引导替换",
+    "taskA.title": "文本指令",
     "taskA.desc": "直接根据自然语言指令生成动态新场景、环境氛围与符合物理规律的前景重打光，无需任何外部抠像掩码。",
     "taskA.io": "源视频 + 文本指令",
-    "taskB.title": "背景参考图条件替换",
+    "taskB.title": "背景参考图",
     "taskB.desc": "将前景人物自然融入 1–3 张目标背景照片，精准还原空间透视、环境光照与地面接触投影。",
     "taskB.io": "源视频 + 指令 + 1–3 张背景图",
-    "taskC.title": "编辑关键帧跨帧传播",
+    "taskC.title": "编辑关键帧",
     "taskC.desc": "利用压缩 VAE 时序组内的可学习子帧锚点嵌入，将 1–3 帧编辑完整帧稳定传播至全片镜头。",
     "taskC.io": "源视频 + 指令 + 1–3 张编辑帧",
 
-    "ui.enlarge": "点击放大高清原图",
+    "ui.enlarge": "放大查看",
+    "ui.fit": "适应窗口",
     "ui.copy": "复制",
     "ui.copied": "已复制",
     "ui.prompt": "指令",
@@ -736,13 +750,13 @@ const I18N = {
     "fig3.cap": "<strong>图 3.</strong> <strong>MoBack-100K</strong> 数据集构成：包含虚幻引擎渲染（30,875 对）、真实影视绿/蓝幕实拍（3,844 对）与半合成影视片段（70,472 对），覆盖丰富的运镜运动与光照属性。",
     "fig4.cap": "<strong>图 4.</strong> MoBack-Bench 上的定性对比（上：Task A，中：Task B，下：Task C），展示洁净的色键替换、自然的前景重打光与精准的关键帧跨帧传播。",
 
-    "gallery.title": "多条件引导视觉效果展示",
-    "gallery.desc": "涵盖未参与训练的经典电影片段与真实影视绿/蓝幕实拍，覆盖 Task A、Task B 与 Task C 三类核心场景。",
+    "gallery.title": "三种方式，控制同一镜头",
+    "gallery.desc": "从实拍片段中对比文本、背景图和编辑关键帧三种引导方式。",
     "gallery.viewTheater": "聚焦",
     "gallery.viewStack": "全部展开",
     "gallery.fullPrompt": "查看完整条件指令",
 
-    "method.title": "方法与模型架构",
+    "method.title": "模型架构",
     "method.desc": "通过两阶段对齐、参考图时空嵌入与 MoBack-Turbo 稀疏蒸馏，将 Qwen3-VL 多模态推理与 Wan DiT 深度融合。",
     "step1.tag": "第一阶段 · MLLM–DiT 对齐",
     "step1.title": "多任务预训练与视觉知识蒸馏",
@@ -769,7 +783,7 @@ const I18N = {
     "kpi.ue": "虚幻引擎 · 30,875（29.3%）",
     "kpi.real": "影视实拍 · 3,844（3.7%）",
 
-    "eval.title": "基准评测与对比结果",
+    "eval.title": "模型表现对比",
     "eval.desc": "在 MoBack-Bench 与 OpenVE-Bench 上与近期主流学术及商业视频编辑系统进行系统对比。",
     "eval.glossaryBtn": "指标说明",
     "eval.glossaryBody": "<span><strong>CA</strong> 条件对齐度</span><span><strong>FP</strong> 前景保真度</span><span><strong>FH</strong> 前景融合与光照和谐度</span><span><strong>VQ</strong> 视觉画质</span><span><strong>TM</strong> 时序运动一致性</span><span><strong>DINO-P</strong> 前景主体特征相似度</span><span><strong>PCK</strong> 姿态关键点准确率</span><span><strong>Ins / Cons</strong> 指令遵循与一致性</span>",
@@ -778,7 +792,7 @@ const I18N = {
     "base.title": "与基线方法的同屏视频对比",
     "base.desc": "在 MoBack-Bench 与 OpenVE-Bench 上直观对比 MoBack-Base、MoBack-Turbo 与多款商业及学术基线方法的动态表现。",
 
-    "cite.title": "学术引用",
+    "cite.title": "引用 MoBack",
     "cite.desc": "如果 MoBack 对您的研究或影视制作流程有所帮助，欢迎引用本工作。",
 
     "footer.tag": "支持多模态灵活引导的端到端视频背景替换模型",
@@ -793,7 +807,6 @@ const I18N = {
 
 const state = {
   lang: "en",
-  theme: "light",
   promoPausedByUser: false,
   galleryGroup: "film",
   galleryIndex: 0,
@@ -867,13 +880,8 @@ function playIfVisible(videoEl) {
 }
 
 /* ==========================================================================
-   Theme & Bilingual i18n
+   Bilingual copy
    ========================================================================== */
-
-function applyTheme() {
-  state.theme = "light";
-  document.documentElement.dataset.theme = "light";
-}
 
 function applyLanguage() {
   document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
@@ -882,6 +890,7 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
 
+  document.dispatchEvent(new Event("moback-language"));
   renderChapters();
   renderGalleryTabs();
   renderGalleryContent();
@@ -1430,7 +1439,7 @@ function setupSpeedButtons() {
     if (v) v.addEventListener("click", () => (v.paused ? v.play().catch(() => {}) : v.pause()));
   });
 
-  document.querySelectorAll(".spd-btn").forEach((btn) => {
+  document.querySelectorAll(".spd-btn[data-speed-target]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.dataset.speedTarget;
       const rate = Number(btn.dataset.rate) || 1;
@@ -1489,74 +1498,55 @@ function setupParadigmJumps() {
   });
 }
 
-function setupCopyButtons() {
-  document.querySelectorAll("[data-copy-target]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const target = document.getElementById(btn.dataset.copyTarget);
-      const span = btn.querySelector("span");
-      if (!target || !span) return;
-      let copied = false;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(target.textContent);
-          copied = true;
-        }
-      } catch {}
-      if (!copied) {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = target.textContent;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          copied = document.execCommand("copy");
-          document.body.removeChild(ta);
-        } catch {}
-      }
-      if (copied) {
-        const origKey = span.dataset.i18n;
-        span.textContent = t("ui.copied");
-        btn.classList.add("is-copied");
-        setTimeout(() => {
-          span.textContent = origKey ? t(origKey) : t("ui.copy");
-          btn.classList.remove("is-copied");
-        }, 1600);
-      }
-    });
-  });
-}
-
 function setupLightbox() {
   const modal = document.getElementById("lightbox");
   const img = document.getElementById("lightboxImg");
   const cap = document.getElementById("lightboxCap");
   const closeBtn = document.getElementById("lightboxClose");
 
-  document.querySelectorAll("[data-zoom-src]").forEach((trigger) => {
+  const viewport = modal.querySelector(".lightbox-body");
+  const scales = modal.querySelectorAll("[data-scale]");
+
+  function setScale(scale, x = .5, y = .5) {
+    scales.forEach(btn => {
+      const active = Number(btn.dataset.scale) === scale;
+      btn.setAttribute("aria-pressed", String(active));
+      btn.classList.toggle("active", active);
+    });
+    img.style.width = (100 * scale) + "%";
+    img.classList.toggle("magnified", scale > 1);
+    // Keep the selected detail centered inside the scrollable figure.
+    viewport.scrollLeft = img.clientWidth * x - viewport.clientWidth / 2;
+    viewport.scrollTop = img.clientHeight * y - viewport.clientHeight / 2;
+  }
+
+  scales.forEach(btn => btn.addEventListener("click", () => {
+    const x = (viewport.scrollLeft + viewport.clientWidth / 2) / img.clientWidth;
+    const y = (viewport.scrollTop + viewport.clientHeight / 2) / img.clientHeight;
+    setScale(Number(btn.dataset.scale), x, y);
+  }));
+  img.addEventListener("click", e => {
+    const scale = img.classList.contains("magnified") ? 1 : 2;
+    setScale(scale, e.offsetX / img.clientWidth, e.offsetY / img.clientHeight);
+  });
+
+  document.querySelectorAll("[data-zoom-src]").forEach(trigger => {
     trigger.addEventListener("click", () => {
       img.src = trigger.dataset.zoomSrc;
-      const inner = trigger.querySelector("img");
-      img.alt = inner ? inner.alt : "";
-      cap.innerHTML = trigger.dataset.zoomCapKey ? t(trigger.dataset.zoomCapKey) : "";
-      modal.hidden = false;
+      img.alt = trigger.querySelector("img").alt;
+      cap.innerHTML = t(trigger.dataset.zoomCapKey);
+      closeBtn.setAttribute("aria-label", state.lang === "zh" ? "关闭" : "Close");
       document.body.classList.add("modal-open");
+      modal.showModal();
+      setScale(1);
       closeBtn.focus();
     });
   });
-
-  const close = () => {
-    modal.hidden = true;
-    img.src = "";
-    cap.innerHTML = "";
+  closeBtn.addEventListener("click", () => modal.close());
+  modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener("close", () => {
     document.body.classList.remove("modal-open");
-  };
-
-  closeBtn.addEventListener("click", close);
-  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.hidden) close();
+    img.removeAttribute("src");
   });
 }
 
@@ -1593,24 +1583,6 @@ function setupScrollEffects() {
       { rootMargin: "-22% 0px -65% 0px", threshold: 0 }
     );
     sections.forEach((s) => spy.observe(s));
-  }
-
-  const revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in-view");
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.06, rootMargin: "0px 0px -32px 0px" }
-    );
-    revealEls.forEach((el) => obs.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add("in-view"));
   }
 
   const glossary = document.querySelector(".glossary-pop");
@@ -1652,10 +1624,8 @@ function setupScrollEffects() {
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const savedLang = safeGet("moback_lang");
+  const savedLang = new URLSearchParams(location.search).get("lang") || safeGet("moback_lang");
   if (savedLang === "zh" || savedLang === "en") state.lang = savedLang;
-
-  applyTheme();
 
   document.getElementById("langToggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "zh" : "en";
@@ -1663,12 +1633,21 @@ document.addEventListener("DOMContentLoaded", () => {
     applyLanguage();
   });
 
+  const menu = document.getElementById("menuToggle");
+  function setMenu(open) {
+    menu.setAttribute("aria-expanded", String(open));
+    document.getElementById("links").classList.toggle("open", open);
+  }
+  menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
+  document.getElementById("links").onclick = () => setMenu(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   setupHeroCinema();
   setupGalleryControls();
   setupBaselineArrows();
   setupSpeedButtons();
   setupStageProgress();
   setupParadigmJumps();
+  setupScreening();
   setupCopyButtons();
   setupLightbox();
   setupScrollEffects();

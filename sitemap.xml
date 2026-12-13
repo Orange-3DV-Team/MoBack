@@ -3,16 +3,20 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://orange-3dv-team.github.io/MoBack/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://orange-3dv-team.github.io/MoBack/assets/brand/og-card.jpg</image:loc>
+      <image:loc>https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg</image:loc>
       <image:title>MoBack: End-to-End Video Background Replacement with Versatile Guidance</image:title>
     </image:image>
     <image:image>
       <image:loc>https://orange-3dv-team.github.io/MoBack/assets/videos/promo-poster.jpg</image:loc>
       <image:title>MoBack Project Film Poster</image:title>
     </image:image>
+  </url>
+  <url>
+    <loc>https://orange-3dv-team.github.io/MoBack/start/</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
 </urlset>

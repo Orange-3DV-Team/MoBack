@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="iVqYIZhzXFPDLcWkvM7LjMIAB0dECO-5CYDZAlQW76g">
   <title>MoBack: End-to-End Video Background Replacement with Versatile Guidance</title>
-  <meta name="description" content="MoBack & MoBack-Turbo (arXiv:2612.03507): End-to-end video background replacement unifying text, background images, and edited keyframes via Qwen3-VL & Wan2.2 DiT, with 4-step distillation and ComfyUI nodes.">
+  <meta name="description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.">
   <meta name="keywords" content="MoBack, MoBack-Turbo, Video Background Replacement, Video Editing, Video Relighting, Wan2.2, Qwen3-VL, Diffusion Transformer, MLLM, ComfyUI, arXiv:2612.03507, Orange-3DV-Team">
   <meta name="author" content="Dingbao Shao, Bojun Xiong, Shuai Huang, Jiawei Lu, Jun Liang, Ying Tai, Yunlong Feng, Zili Yi, Jing Li">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#2C78FF">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://orange-3dv-team.github.io/MoBack/">
   <link rel="icon" type="image/png" href="assets/brand/MoBack-icon.png">
   <link rel="apple-touch-icon" href="assets/brand/MoBack-icon.png">
@@ -18,22 +18,22 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MoBack">
   <meta property="og:title" content="MoBack: End-to-End Video Background Replacement with Versatile Guidance">
-  <meta property="og:description" content="Unified end-to-end video background replacement via text, background image, or keyframes (Wan2.2 + Qwen3-VL). 4-step MoBack-Turbo, 24GB VRAM, ComfyUI nodes & open weights (arXiv:2612.03507).">
+  <meta property="og:description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.">
   <meta property="og:url" content="https://orange-3dv-team.github.io/MoBack/">
-  <meta property="og:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/og-card.jpg">
-  <meta property="og:image:secure_url" content="https://orange-3dv-team.github.io/MoBack/assets/brand/og-card.jpg">
+  <meta property="og:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg">
+  <meta property="og:image:secure_url" content="https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MoBack: End-to-End Video Background Replacement across Task A (Text), Task B (Background Image), and Task C (Keyframes)">
+  <meta property="og:image:alt" content="MoBack video background replacement, original and edited footage">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MoBack: End-to-End Video Background Replacement with Versatile Guidance">
-  <meta name="twitter:description" content="Unified end-to-end video background replacement via text, background image, or keyframes (Wan2.2 + Qwen3-VL). 4-step MoBack-Turbo, ComfyUI nodes & open weights (arXiv:2612.03507).">
-  <meta name="twitter:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/og-card.jpg">
+  <meta name="twitter:description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.">
+  <meta name="twitter:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg">
   <meta name="twitter:image:alt" content="MoBack: End-to-End Video Background Replacement with Versatile Guidance">
 
   <!-- Google Scholar / Academic Citation Metadata -->
@@ -75,11 +75,11 @@
         ],
         "identifier": "arXiv:2612.03507",
         "datePublished": "2026-12-02",
-        "dateModified": "2026-12-03",
+        "dateModified": "2026-12-13",
         "inLanguage": ["en", "zh-CN"],
         "image": {
           "@type": "ImageObject",
-          "url": "https://orange-3dv-team.github.io/MoBack/assets/brand/og-card.jpg",
+          "url": "https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg",
           "width": 1200,
           "height": 630
         },
@@ -131,67 +131,47 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/screening/mesa.jpg">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="screening.css">
 </head>
 <body>
 
-  <!-- Clean Frosted Light Navigation -->
   <header class="navbar" id="navbar">
-    <div class="container container-wide nav-inner">
+    <div class="container nav-inner">
       <a class="nav-brand" href="#top" aria-label="MoBack Home">
-        <img src="assets/brand/MoBack-icon.png" alt="MoBack Icon" width="34" height="24">
-        <span class="wordmark"><span class="wm-mo">Mo</span><span class="wm-back">Back</span></span>
+        <img src="assets/brand/MoBack-horizontal.webp" width="1000" height="316" alt="MoBack">
       </a>
 
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#overview" data-nav="overview" data-i18n="nav.overview">Overview</a>
-        <a href="#gallery" data-nav="gallery" data-i18n="nav.gallery">Results</a>
+      <nav id="links" class="nav-links" aria-label="Primary navigation">
+        <a href="#gallery" data-nav="gallery" data-i18n="nav.gallery">Gallery</a>
+        <a href="#overview" data-nav="overview" data-i18n="nav.overview">Research</a>
         <a href="#method" data-nav="method" data-i18n="nav.method">Method</a>
         <a href="#dataset" data-nav="dataset" data-i18n="nav.dataset">Dataset</a>
         <a href="#results" data-nav="results" data-i18n="nav.benchmarks">Benchmarks</a>
-        <a href="#bibtex" data-nav="bibtex" data-i18n="nav.cite">Citation</a>
+        <a href="#bibtex" data-nav="bibtex" data-i18n="nav.cite">Cite</a>
       </nav>
 
       <div class="nav-actions">
+        <button id="langToggle" class="nav-btn" type="button" aria-label="Switch language">中文</button>
         <a class="nav-gh-link" href="https://github.com/Orange-3DV-Team/MoBack" target="_blank" rel="noopener" aria-label="GitHub repository">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
           <span>GitHub</span>
         </a>
-        <button id="langToggle" class="nav-btn" type="button" aria-label="Switch language">中文</button>
+        <button id="menuToggle" type="button" aria-expanded="false" aria-controls="links" aria-label="Menu"><span></span><span></span></button>
       </div>
     </div>
     <div class="nav-progress" aria-hidden="true"><span id="navProgressBar"></span></div>
   </header>
 
   <main>
-    <!-- 00 · Sunlit Editorial Hero + Unobstructed Cinema Showcase -->
-    <section id="top" class="hero">
-      <div class="hero-ambient" aria-hidden="true"></div>
-
-      <!-- Airy Light Editorial Lockup -->
-      <div class="hero-header">
-        <div class="container container-wide hero-content">
-          <div class="hero-kicker">
-            <span class="kicker-dot" aria-hidden="true"></span>
-            <span data-i18n="hero.badge">arXiv:2612.03507 · Paper, Code &amp; Weights Available</span>
-          </div>
-
-          <div class="hero-brand-row">
-            <img src="assets/brand/MoBack-icon.png" alt="MoBack Emblem" width="48" height="34">
-            <span class="wordmark hero-wordmark"><span class="wm-mo">Mo</span><span class="wm-back">Back</span></span>
-          </div>
-
-          <h1 class="hero-title" data-i18n="hero.title">
-            End-to-End Video Background Replacement with Versatile Guidance
-          </h1>
-
-          <p class="hero-subtitle" data-i18n="hero.subtitle">
-            Unified text, background-image, and reference-frame conditioning in a single MLLM-to-DiT framework—preserving foreground performance while harmonizing illumination.
-          </p>
-
+    <section id="top">
+      <div id="screening" class="container">
+        <div class="billboard">
+          <a class="eyebrow" href="https://arxiv.org/abs/2612.03507" target="_blank" rel="noopener"><i></i>arXiv · 2612.03507</a>
+          <h1 lang="en"><span><b>Mo</b><b>Back</b>: End-to-End</span> <span>Video Background</span> <span>Replacement with</span> <span>Versatile Guidance</span></h1>
+          <p data-i18n="take.tagline">MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.</p>
           <div class="hero-authors">
             <div class="author-list">
               <span><a href="https://github.com/ShaoDingBao" target="_blank" rel="noopener">Dingbao Shao</a><sup>1,2,*</sup></span>
@@ -204,30 +184,41 @@
               <span>Zili Yi<sup>1,†</sup></span>
               <span>Jing Li<sup>2</sup></span>
             </div>
-            <div class="author-affils">
-              <span><sup>1</sup>Nanjing University</span>
-              <span class="sep" aria-hidden="true">·</span>
-              <span><sup>2</sup>Orange Team, Moku Lab, HUJING Digital Media &amp; Entertainment Group</span>
-              <span class="sep" aria-hidden="true">·</span>
-              <span><sup>3</sup>Independent Researcher</span>
-            </div>
-            <div class="author-notes" data-i18n="hero.notes">
-              * Equal contribution · ‡ Project leader · † Corresponding author
-            </div>
+            <details class="affiliation-details">
+              <summary data-i18n="hero.institutions">Affiliations &amp; contributions</summary>
+              <div class="author-affils">
+                <span><sup>1</sup>Nanjing University</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span><sup>2</sup>Orange Team, Moku Lab, HUJING Digital Media &amp; Entertainment Group</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span><sup>3</sup>Independent Researcher</span>
+              </div>
+              <div class="author-notes" data-i18n="hero.notes">
+                * Equal contribution · ‡ Project leader · † Corresponding author
+              </div>
+            </details>
           </div>
-
           <div class="hero-actions">
+            <a class="action-pill start-link" href="https://arxiv.org/pdf/2612.03507" target="_blank" rel="noopener" title="arXiv:2612.03507">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span data-i18n="cta.paper">Paper</span>
+            </a>
+            <a class="action-pill primary" href="https://github.com/Orange-3DV-Team/MoBack" target="_blank" rel="noopener" aria-label="GitHub repository">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+              <span data-i18n="cta.code">Code</span>
+            </a>
             <button id="watchSoundBtn" class="action-pill primary" type="button">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-              <span data-i18n="cta.watchFilm">Watch Project Film</span>
+              <span data-i18n="cta.watchFilm">Watch film</span>
             </button>
-            <a class="action-pill" href="https://arxiv.org/abs/2612.03507" target="_blank" rel="noopener" title="arXiv:2612.03507">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span data-i18n="cta.paper">arXiv Paper</span>
-            </a>
-            <a class="action-pill" href="https://github.com/Orange-3DV-Team/MoBack" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <span data-i18n="cta.code">Code (GitHub)</span>
+          </div>
+        </div>
+        <div class="viewer"></div>
+      </div>
+      <div class="resources container">
+            <a class="action-pill" href="start/" data-start>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
+              <span data-i18n="take.start">Get started</span>
             </a>
             <a class="action-pill" href="https://huggingface.co/ShaoDingBao/MoBack-Turbo" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -237,182 +228,20 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
               <span data-i18n="cta.modelscope">ModelScope</span>
             </a>
-            <a class="action-pill" href="#gallery">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
-              <span data-i18n="cta.gallery">Gallery</span>
+            <a class="action-pill" href="https://github.com/ShaoDingBao/ComfyUI-MoBack" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="7" height="7" rx="2"/><rect x="15" y="13" width="7" height="7" rx="2"/><path d="M9 7h7q3 0 3 3v3M5 11v3q0 3 3 3h7"/></svg>
+              <span>ComfyUI</span>
             </a>
-            <a class="action-pill" href="#bibtex">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
-              <span>BibTeX</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Elevated Museum-Framed Cinema Stage (100% Unobstructed Video) -->
-      <div class="container container-wide hero-stage-wrap">
-        <div id="promo-demo" class="hero-cinema">
-          <div class="cinema-viewport">
-            <video id="promoVideo" class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/videos/promo-poster.jpg">
-              <source src="assets/videos/MoBack-project-film.mp4" type="video/mp4">
-            </video>
-
-            <!-- Subtle Sound Invitation Pill (hides automatically when unmuted) -->
-            <button id="promoSoundPill" class="sound-float-pill" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-              <span data-i18n="cinema.unmute">Enable Sound</span>
-            </button>
-          </div>
-
-          <!-- Clean Light Control & Chapter Dock -->
-          <div class="hero-dock">
-            <div class="scrubber-hit" id="promoScrubber" role="slider" aria-label="Project film timeline" aria-valuemin="0" aria-valuemax="75" aria-valuenow="0" tabindex="0">
-              <div class="scrubber-track">
-                <div class="scrubber-fill" id="promoFill"></div>
-                <div class="scrubber-ticks" id="promoTicks"></div>
-              </div>
-            </div>
-
-            <div class="dock-bar">
-              <div id="chapterRow" class="chapter-row" role="group" aria-label="Film chapters"></div>
-
-              <div class="dock-controls">
-                <span id="promoTime" class="dock-time">00:00 / 01:15</span>
-                <button id="promoPlayBtn" class="dock-icon-btn is-playing" type="button" aria-label="Play or pause">
-                  <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-                  <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-                </button>
-                <button id="promoMuteBtn" class="dock-icon-btn is-muted" type="button" aria-label="Mute or unmute">
-                  <svg class="ic-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                  <svg class="ic-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-                </button>
-                <button id="promoFsBtn" class="dock-icon-btn" type="button" aria-label="Fullscreen">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Crisp Light Architectural Metric Cards -->
-      <div class="container container-wide key-strip-wrap">
-        <div class="key-strip-grid">
-          <div class="key-metric km-blue">
-            <span class="km-eyebrow" data-i18n="strip.modes.kicker">Unified Paradigm</span>
-            <span class="km-val tone-blue">3-in-1</span>
-            <span class="km-lbl" data-i18n="strip.modes">Text · BG Image · Keyframes in One Model</span>
-          </div>
-          <div class="key-metric km-orange">
-            <span class="km-eyebrow" data-i18n="strip.psnr.kicker">Task B Fidelity</span>
-            <span class="km-val tone-orange">+6.4 dB</span>
-            <span class="km-lbl" data-i18n="strip.psnr">PSNR Gain over Strongest Baseline</span>
-          </div>
-          <div class="key-metric km-blue">
-            <span class="km-eyebrow" data-i18n="strip.speed.kicker">MoBack-Turbo</span>
-            <span class="km-val tone-blue">45.7s</span>
-            <span class="km-lbl" data-i18n="strip.speed">14–78× Faster Inference (49f 720p, H200)</span>
-          </div>
-          <div class="key-metric km-orange">
-            <span class="km-eyebrow" data-i18n="strip.data.kicker">MoBack-100K</span>
-            <span class="km-val tone-orange">105,191</span>
-            <span class="km-lbl" data-i18n="strip.data">Curated Source–Target Training Pairs</span>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- 01 · Abstract & Unified Paradigm -->
-    <section id="overview" class="section">
+    <section id="gallery" class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <span class="sec-index"><span class="sec-num">01</span><span class="sec-kicker-text" data-i18n="sec.overview">Overview</span></span>
-          <h2 data-i18n="overview.title">Abstract &amp; Unified Guidance</h2>
-        </div>
-
-        <div class="abstract-wrap reveal">
-          <p class="abstract-text" data-i18n-html="abstract.body">
-            Video background replacement is an essential task in post-production, film, and animation, yet most existing methods handle only a single conditioning modality or rely on brittle pre-processing pipelines. <strong>MoBack</strong> unifies textual instructions (Task A), background reference images (Task B), and edited reference frames (Task C) in a single end-to-end model while faithfully preserving foreground performance. We adopt a Multi-modal Large Language Model (Qwen3-VL) aligned with a text-to-video Diffusion Transformer (Wan DiT) via multi-task pre-training and vision-based knowledge distillation from umT5, and introduce learnable reference type (<em>E</em><sub>r</sub>) and subframe anchor (<em>E</em><sub>s</sub>) embeddings for precise spatial and temporal control. Built upon MoBack-100K (105,191 pairs), MoBack and its accelerated variant MoBack-Turbo establish strong results across MoBack-Bench and OpenVE-Bench.
-          </p>
-        </div>
-
-        <!-- Clean Light 3-Card Paradigm Grid -->
-        <div class="paradigm-grid reveal">
-          <div class="paradigm-col col-a">
-            <div class="paradigm-head">
-              <span class="paradigm-tag">Task A</span>
-              <span class="paradigm-stat">95.69 PCK · 45.7s</span>
-            </div>
-            <h3 data-i18n="taskA.title">Text-Guided Replacement</h3>
-            <p data-i18n="taskA.desc">Synthesizes dynamic environments, atmosphere, and physically plausible foreground relighting directly from natural-language prompts—no external matting required.</p>
-            <div class="paradigm-foot">
-              <div class="paradigm-io" data-i18n="taskA.io">Source Video + Text Instruction</div>
-              <button class="paradigm-jump" type="button" data-jump-gallery="task_a">
-                <span data-i18n="ui.viewDemos">Demos</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="paradigm-col col-b">
-            <div class="paradigm-head">
-              <span class="paradigm-tag">Task B</span>
-              <span class="paradigm-stat">+6.43 dB PSNR</span>
-            </div>
-            <h3 data-i18n="taskB.title">Background-Image Conditioned</h3>
-            <p data-i18n="taskB.desc">Grounds foreground subjects into 1–3 target background photographs with coherent camera perspective, ambient lighting, and contact shadows.</p>
-            <div class="paradigm-foot">
-              <div class="paradigm-io" data-i18n="taskB.io">Source Video + Instruction + 1–3 BG Images</div>
-              <button class="paradigm-jump" type="button" data-jump-gallery="task_b">
-                <span data-i18n="ui.viewDemos">Demos</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="paradigm-col col-c">
-            <div class="paradigm-head">
-              <span class="paradigm-tag">Task C</span>
-              <span class="paradigm-stat">27.92 dB PSNR</span>
-            </div>
-            <h3 data-i18n="taskC.title">Reference-Frame Propagation</h3>
-            <p data-i18n="taskC.desc">Propagates 1–3 edited full frames cleanly across the shot via learnable subframe anchor embeddings inside compressed VAE temporal groups.</p>
-            <div class="paradigm-foot">
-              <div class="paradigm-io" data-i18n="taskC.io">Source Video + Instruction + 1–3 Edited Frames</div>
-              <button class="paradigm-jump" type="button" data-jump-gallery="task_c">
-                <span data-i18n="ui.viewDemos">Demos</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Figure 1 Teaser -->
-        <figure class="figure-block reveal">
-          <button class="zoom-btn" type="button" data-zoom-src="assets/figures/teaser.svg" data-zoom-cap-key="fig1.cap">
-            <div class="plate">
-              <img src="assets/figures/teaser.svg" alt="MoBack Tasks A, B, and C Overview" width="1760" height="1022" loading="lazy">
-            </div>
-            <span class="zoom-label">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-              <span data-i18n="ui.enlarge">Click to enlarge</span>
-            </span>
-          </button>
-          <figcaption class="fig-cap" data-i18n-html="fig1.cap">
-            <strong>Figure 1.</strong> MoBack unifies video background replacement across Task A (text), Task B (background image), and Task C (edited reference frames) inside one end-to-end model—preserving foreground identity and motion while adapting illumination to the target scene.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 02 · Interactive Showcase Gallery -->
-    <section id="gallery" class="section section-surface">
-      <div class="container container-wide">
-        <div class="section-head split reveal">
+        <div class="section-head split">
           <div>
-            <span class="sec-index"><span class="sec-num">02</span><span class="sec-kicker-text" data-i18n="sec.gallery">Visual Gallery</span></span>
-            <h2 data-i18n="gallery.title">Visual Results Across Guidance Modes</h2>
-            <p class="sec-sub" data-i18n="gallery.desc">Unseen classic feature-film clips and real-world live-action production footage across Task A, Task B, and Task C.</p>
+            <span class="sec-index"><span class="sec-num">01</span><span class="sec-kicker-text" data-i18n="sec.gallery">Gallery</span></span>
+            <h2 data-i18n="gallery.title">More ways to direct a scene</h2>
+            <p class="sec-sub" data-i18n="gallery.desc">Compare text prompts, background images and edited keyframes on real footage.</p>
           </div>
           <div class="gallery-mode-controls">
             <div class="speed-switch" role="group" aria-label="Playback speed">
@@ -426,11 +255,10 @@
           </div>
         </div>
 
-        <!-- Clean Underline Tab Navigation -->
-        <div id="galleryTabs" class="line-tabs reveal" role="tablist" aria-label="Result categories"></div>
+        <div id="galleryTabs" class="line-tabs" role="tablist" aria-label="Result categories"></div>
 
         <!-- Focus Stage -->
-        <div id="galleryTheater" class="stage-wrap reveal">
+        <div id="galleryTheater" class="stage-wrap">
           <div class="video-stage">
             <div class="stage-prompt-bar">
               <span class="prompt-label" data-i18n="ui.prompt">Prompt</span>
@@ -471,7 +299,6 @@
             </div>
           </div>
 
-          <!-- Panoramic Light Selector Strip -->
           <div id="thumbGrid" class="strip-grid" role="list"></div>
         </div>
 
@@ -480,20 +307,170 @@
       </div>
     </section>
 
-    <!-- 03 · Methodology & Stage-1 Alignment -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="sec-index"><span class="sec-num">02</span><span class="sec-kicker-text" data-i18n="sec.overview">Research</span></span>
+          <h2 data-i18n="overview.title">Behind MoBack</h2>
+        </div>
+
+        <div class="paper">
+          <div class="credits">
+            <h3 data-i18n="hero.title">MoBack-Turbo in action</h3>
+            <p data-i18n="overview.turbo">The four opening shots use MoBack-Turbo. Each starts with a video and a text prompt, without a hand-drawn mask. Drag the divider to compare the lighting and motion frame by frame.</p>
+            <a href="https://arxiv.org/abs/2612.03507" target="_blank" rel="noopener">arXiv:2612.03507 ↗</a>
+          </div>
+        <div id="promo-demo" class="hero-cinema">
+          <div class="cinema-viewport">
+            <video id="promoVideo" class="hero-video" muted loop playsinline preload="none" poster="assets/videos/promo-poster.jpg">
+              <source src="assets/videos/MoBack-project-film.mp4" type="video/mp4">
+            </video>
+
+            <button id="promoSoundPill" class="sound-float-pill" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span data-i18n="cinema.unmute">Enable Sound</span>
+            </button>
+          </div>
+
+          <div class="hero-dock">
+            <div class="scrubber-hit" id="promoScrubber" role="slider" aria-label="Project film timeline" aria-valuemin="0" aria-valuemax="75" aria-valuenow="0" tabindex="0">
+              <div class="scrubber-track">
+                <div class="scrubber-fill" id="promoFill"></div>
+                <div class="scrubber-ticks" id="promoTicks"></div>
+              </div>
+            </div>
+
+            <div class="dock-bar">
+              <div id="chapterRow" class="chapter-row" role="group" aria-label="Film chapters"></div>
+
+              <div class="dock-controls">
+                <span id="promoTime" class="dock-time">00:00 / 01:15</span>
+                <button id="promoPlayBtn" class="dock-icon-btn is-playing" type="button" aria-label="Play or pause">
+                  <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                  <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button id="promoMuteBtn" class="dock-icon-btn is-muted" type="button" aria-label="Mute or unmute">
+                  <svg class="ic-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <svg class="ic-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                </button>
+                <button id="promoFsBtn" class="dock-icon-btn" type="button" aria-label="Fullscreen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="key-strip-grid">
+          <div class="key-metric km-blue">
+            <span class="km-eyebrow" data-i18n="strip.modes.kicker">Unified Paradigm</span>
+            <span class="km-val tone-blue">3-in-1</span>
+            <span class="km-lbl" data-i18n="strip.modes">Text · BG Image · Keyframes in One Model</span>
+          </div>
+          <div class="key-metric km-orange">
+            <span class="km-eyebrow" data-i18n="strip.psnr.kicker">Task B Fidelity</span>
+            <span class="km-val tone-orange">+6.4 dB</span>
+            <span class="km-lbl" data-i18n="strip.psnr">PSNR Gain over Strongest Baseline</span>
+          </div>
+          <div class="key-metric km-blue">
+            <span class="km-eyebrow" data-i18n="strip.speed.kicker">MoBack-Turbo</span>
+            <span class="km-val tone-blue">45.7s</span>
+            <span class="km-lbl" data-i18n="strip.speed">14–78× Faster Inference (49f 720p, H200)</span>
+          </div>
+          <div class="key-metric km-orange">
+            <span class="km-eyebrow" data-i18n="strip.data.kicker">MoBack-100K</span>
+            <span class="km-val tone-orange">105,191</span>
+            <span class="km-lbl" data-i18n="strip.data">Curated Source–Target Training Pairs</span>
+          </div>
+        </div>
+        <details class="abstract-wrap">
+          <summary data-i18n="abstract.label">Read the abstract</summary>
+          <p class="abstract-text" data-i18n-html="abstract.body">
+            Video background replacement is an essential task in post-production, film, and animation, yet most existing methods handle only a single conditioning modality or rely on brittle pre-processing pipelines. <strong>MoBack</strong> unifies textual instructions (Task A), background reference images (Task B), and edited reference frames (Task C) in a single end-to-end model while faithfully preserving foreground performance. We adopt a Multi-modal Large Language Model (Qwen3-VL) aligned with a text-to-video Diffusion Transformer (Wan DiT) via multi-task pre-training and vision-based knowledge distillation from umT5, and introduce learnable reference type (<em>E</em><sub>r</sub>) and subframe anchor (<em>E</em><sub>s</sub>) embeddings for precise spatial and temporal control. Built upon MoBack-100K (105,191 pairs), MoBack and its accelerated variant MoBack-Turbo establish strong results across MoBack-Bench and OpenVE-Bench.
+          </p>
+        </details>
+
+        <div class="paradigm-grid">
+          <div class="paradigm-col col-a">
+            <div class="paradigm-head">
+              <span class="paradigm-tag">Task A</span>
+              <span class="paradigm-stat">95.69 PCK · 45.7s</span>
+            </div>
+            <h3 data-i18n="taskA.title">Text prompts</h3>
+            <p data-i18n="taskA.desc">Synthesizes dynamic environments, atmosphere, and physically plausible foreground relighting directly from natural-language prompts—no external matting required.</p>
+            <div class="paradigm-foot">
+              <div class="paradigm-io" data-i18n="taskA.io">Source Video + Text Instruction</div>
+              <button class="paradigm-jump" type="button" data-jump-gallery="task_a">
+                <span data-i18n="ui.viewDemos">Demos</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="paradigm-col col-b">
+            <div class="paradigm-head">
+              <span class="paradigm-tag">Task B</span>
+              <span class="paradigm-stat">+6.43 dB PSNR</span>
+            </div>
+            <h3 data-i18n="taskB.title">Background images</h3>
+            <p data-i18n="taskB.desc">Grounds foreground subjects into 1–3 target background photographs with coherent camera perspective, ambient lighting, and contact shadows.</p>
+            <div class="paradigm-foot">
+              <div class="paradigm-io" data-i18n="taskB.io">Source Video + Instruction + 1–3 BG Images</div>
+              <button class="paradigm-jump" type="button" data-jump-gallery="task_b">
+                <span data-i18n="ui.viewDemos">Demos</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="paradigm-col col-c">
+            <div class="paradigm-head">
+              <span class="paradigm-tag">Task C</span>
+              <span class="paradigm-stat">27.92 dB PSNR</span>
+            </div>
+            <h3 data-i18n="taskC.title">Edited keyframes</h3>
+            <p data-i18n="taskC.desc">Propagates 1–3 edited full frames cleanly across the shot via learnable subframe anchor embeddings inside compressed VAE temporal groups.</p>
+            <div class="paradigm-foot">
+              <div class="paradigm-io" data-i18n="taskC.io">Source Video + Instruction + 1–3 Edited Frames</div>
+              <button class="paradigm-jump" type="button" data-jump-gallery="task_c">
+                <span data-i18n="ui.viewDemos">Demos</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Figure 1 Teaser -->
+        <figure class="figure-block">
+          <button class="zoom-btn" type="button" data-zoom-src="assets/figures/teaser.svg" data-zoom-cap-key="fig1.cap">
+            <span class="plate">
+              <img src="assets/figures/teaser.svg" alt="MoBack Tasks A, B, and C Overview" width="1760" height="1022" loading="lazy">
+            </span>
+            <span class="zoom-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              <span data-i18n="ui.enlarge">Click to enlarge</span>
+            </span>
+          </button>
+          <figcaption class="fig-cap" data-i18n-html="fig1.cap">
+            <strong>Figure 1.</strong> MoBack unifies video background replacement across Task A (text), Task B (background image), and Task C (edited reference frames) inside one end-to-end model—preserving foreground identity and motion while adapting illumination to the target scene.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="method" class="section">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head">
           <span class="sec-index"><span class="sec-num">03</span><span class="sec-kicker-text" data-i18n="sec.method">Methodology</span></span>
-          <h2 data-i18n="method.title">Methodology &amp; Architecture</h2>
+          <h2 data-i18n="method.title">Model architecture</h2>
           <p class="sec-sub" data-i18n="method.desc">Bridging Qwen3-VL multimodal reasoning with Wan DiT via two-stage alignment, reference embeddings, and MoBack-Turbo distillation.</p>
         </div>
 
-        <figure class="figure-block reveal">
+        <figure class="figure-block">
           <button class="zoom-btn" type="button" data-zoom-src="assets/figures/moback_method.svg" data-zoom-cap-key="fig2.cap">
-            <div class="plate">
+            <span class="plate">
               <img src="assets/figures/moback_method.svg" alt="MoBack Method Architecture" width="1032" height="576" loading="lazy">
-            </div>
+            </span>
             <span class="zoom-label">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
               <span data-i18n="ui.enlarge">Click to enlarge</span>
@@ -504,8 +481,7 @@
           </figcaption>
         </figure>
 
-        <!-- Clean 3-Stage Architectural Cards -->
-        <div class="pillars-grid reveal">
+        <div class="pillars-grid">
           <div class="pillar p-blue">
             <span class="pillar-meta" data-i18n="step1.tag">Stage 1 · MLLM–DiT Alignment</span>
             <h3 data-i18n="step1.title">Multi-Task Pre-training &amp; Vision KD</h3>
@@ -524,7 +500,7 @@
         </div>
 
         <!-- Sub-section 3.1: Stage-1 VBench Alignment Verification -->
-        <div class="sub-block reveal">
+        <div class="sub-block">
           <div class="sub-block-head">
             <div>
               <span class="sub-label" data-i18n="t2v.kicker">Stage-1 Alignment Verification · VBench</span>
@@ -559,16 +535,15 @@
     </section>
 
     <!-- 04 · MoBack-100K Dataset & MoBack-Bench -->
-    <section id="dataset" class="section section-surface">
+    <section id="dataset" class="section">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head">
           <span class="sec-index"><span class="sec-num">04</span><span class="sec-kicker-text" data-i18n="sec.dataset">Dataset</span></span>
           <h2 data-i18n="dataset.title">MoBack-100K &amp; MoBack-Bench</h2>
           <p class="sec-sub" data-i18n="dataset.desc">105,191 curated source–target video pairs integrating Unreal Engine renderings, real green/blue-screen production shots, and semi-synthetic film clips.</p>
         </div>
 
-        <!-- Clean Light Dataset KPI Cards + Composition Bar -->
-        <div class="data-overview reveal">
+        <div class="data-overview">
           <div class="data-nums">
             <div class="data-num-item dn-blue">
               <strong class="tone-blue">105,191</strong>
@@ -602,11 +577,11 @@
           </div>
         </div>
 
-        <figure class="figure-block reveal">
+        <figure class="figure-block">
           <button class="zoom-btn" type="button" data-zoom-src="assets/figures/moback_data.svg" data-zoom-cap-key="fig3.cap">
-            <div class="plate">
+            <span class="plate">
               <img src="assets/figures/moback_data.svg" alt="MoBack-100K Dataset Overview" width="1195" height="554" loading="lazy">
-            </div>
+            </span>
             <span class="zoom-label">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
               <span data-i18n="ui.enlarge">Click to enlarge</span>
@@ -621,15 +596,15 @@
 
     <!-- 05 · Quantitative & Qualitative Evaluation -->
     <section id="results" class="section">
-      <div class="container container-wide">
-        <div class="section-head reveal">
+      <div class="container">
+        <div class="section-head">
           <span class="sec-index"><span class="sec-num">05</span><span class="sec-kicker-text" data-i18n="sec.benchmarks">Benchmarks</span></span>
-          <h2 data-i18n="eval.title">Benchmarks &amp; Comparisons</h2>
+          <h2 data-i18n="eval.title">How MoBack compares</h2>
           <p class="sec-sub" data-i18n="eval.desc">Evaluated against recent academic and commercial video editing models on MoBack-Bench and OpenVE-Bench.</p>
         </div>
 
         <!-- Quantitative Tables -->
-        <div class="bench-block reveal">
+        <div class="bench-block">
           <div class="bench-top">
             <div id="tableTabs" class="line-tabs compact-line-tabs" role="tablist" aria-label="Benchmark tables"></div>
             <details class="glossary-pop">
@@ -647,7 +622,6 @@
             </details>
           </div>
 
-          <!-- Clean Light Dynamic Advantage Row -->
           <div id="benchHighlights" class="adv-strip" aria-live="polite"></div>
 
           <div class="table-card">
@@ -662,11 +636,11 @@
         </div>
 
         <!-- Qualitative Figure 4 -->
-        <figure class="figure-block reveal" style="margin-top: 52px;">
+        <figure class="figure-block" style="margin-top: 52px;">
           <button class="zoom-btn" type="button" data-zoom-src="assets/figures/moback_qualitative.svg" data-zoom-cap-key="fig4.cap">
-            <div class="plate">
+            <span class="plate">
               <img src="assets/figures/moback_qualitative.svg" alt="Qualitative Comparisons on MoBack-Bench" width="495" height="231" loading="lazy">
-            </div>
+            </span>
             <span class="zoom-label">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
               <span data-i18n="ui.enlarge">Click to enlarge</span>
@@ -678,7 +652,7 @@
         </figure>
 
         <!-- Wide Multi-Method Video Comparison Matrix -->
-        <div class="sub-block baseline-block reveal">
+        <div class="sub-block baseline-block">
           <div class="sub-block-head">
             <div>
               <span class="sub-label" data-i18n="base.kicker">Multi-Method Video Matrix</span>
@@ -724,15 +698,15 @@
     </section>
 
     <!-- 06 · Citation -->
-    <section id="bibtex" class="section section-surface">
+    <section id="bibtex" class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <span class="sec-index"><span class="sec-num">06</span><span class="sec-kicker-text" data-i18n="sec.cite">Citation</span></span>
-          <h2 data-i18n="cite.title">Citation</h2>
+        <div class="section-head">
+          <span class="sec-index"><span class="sec-num">06</span><span class="sec-kicker-text" data-i18n="sec.cite">Reference</span></span>
+          <h2 data-i18n="cite.title">Cite MoBack</h2>
           <p class="sec-sub" data-i18n="cite.desc">If MoBack is useful in your research or production workflow, please consider citing our work.</p>
         </div>
 
-        <div class="cite-wrap reveal">
+        <div class="cite-wrap">
           <div class="code-box">
             <div class="code-bar">
               <span class="code-filename">moback.bib</span>
@@ -756,34 +730,41 @@
     </section>
   </main>
 
-  <!-- Airy Studio Footer -->
   <footer class="footer">
-    <div class="container container-wide footer-inner">
+    <div class="container footer-inner">
       <div class="footer-left">
-        <img src="assets/brand/MoBack-icon.png" alt="MoBack Icon" width="38" height="27">
         <div>
-          <span class="wordmark footer-wm"><span class="wm-mo">Mo</span><span class="wm-back">Back</span></span>
+          <a class="nav-brand" href="#top"><img src="assets/brand/MoBack-horizontal.webp" width="1000" height="316" alt="MoBack"></a>
           <p data-i18n="footer.tag">End-to-End Video Background Replacement with Versatile Guidance</p>
         </div>
       </div>
       <div class="footer-right">
-        <p data-i18n-html="footer.license">Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> · Built upon Wan, VideoX-Fun, LightX2V, and FastVideo.</p>
+        <p data-i18n-html="footer.license">Code licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> · Built upon Wan, VideoX-Fun, LightX2V, and FastVideo.</p>
+        <a href="https://mixkit.co/license/#videoFree" target="_blank" rel="noopener" data-i18n="footage">Opening footage from Mixkit ↗</a>
         <a class="top-link" href="#top" data-i18n="footer.top">Back to top ↑</a>
       </div>
     </div>
   </footer>
 
   <!-- High-Res Figure Lightbox -->
-  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged figure">
-    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <div class="lightbox-body">
-      <img id="lightboxImg" src="" alt="">
-      <p id="lightboxCap" class="lightbox-cap"></p>
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lightboxCap">
+    <div class="lightbox-tools">
+      <div class="speed-switch" id="figureScale">
+        <button type="button" data-scale="1" class="spd-btn" data-i18n="ui.fit">Fit</button>
+        <button type="button" data-scale="2" class="spd-btn">2×</button>
+        <button type="button" data-scale="3" class="spd-btn">3×</button>
+      </div>
+      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-  </div>
+    <div class="lightbox-body" tabindex="0">
+      <img id="lightboxImg" alt="" draggable="false">
+    </div>
+    <p id="lightboxCap" class="lightbox-cap"></p>
+  </dialog>
 
   <script src="app.js"></script>
+  <script src="screening.js"></script>
 </body>
 </html>
