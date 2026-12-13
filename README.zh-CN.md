@@ -1,0 +1,107 @@
+<p align="center">
+  <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh"><img src="assets/MoBack-horizontal.webp" width="240" alt="MoBack"></a>
+</p>
+
+<h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
+
+<p align="center">
+  MoBack-Turbo 只需 <strong>4 步</strong>即可完成视频换景与主体重打光。输入文字、背景图或编辑过的关键帧即可，无需手绘蒙版。
+</p>
+
+<p align="center">
+  <strong><a href="https://orange-3dv-team.github.io/MoBack/?lang=zh">互动对比</a></strong> ·
+  <a href="#quickstart">快速上手</a> ·
+  <a href="https://github.com/ShaoDingBao/ComfyUI-MoBack">ComfyUI</a> ·
+  <a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo">ModelScope</a> ·
+  <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo">Hugging&nbsp;Face</a> ·
+  <a href="https://arxiv.org/abs/2612.03507">论文</a> ·
+  <a href="README.md">English</a>
+</p>
+
+<p align="center">
+  <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh"><img src="assets/moback-preview.webp" alt="四组 MoBack-Turbo 原片与换景结果同步对照，点击进入项目页逐帧查看" width="100%"></a>
+</p>
+
+<p align="center">
+  四组镜头均仅用文字引导。<a href="https://orange-3dv-team.github.io/MoBack/?lang=zh">前往项目页滑动对比 →</a> · <a href="examples/screening.md">复现这些镜头</a>
+</p>
+
+## 最新动态
+
+- **2026-12-10** — 新增 Windows 支持并发布 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) 插件，同步上线开箱即用的工作流与 [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo) / [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) 权重。
+- **2026-12-02** — 发布技术报告：[MoBack: End-to-End Video Background Replacement with Versatile Guidance](https://arxiv.org/abs/2612.03507)。
+- **2026-12-01** — 开源 4 步模型 **MoBack-Turbo**、[互动项目页](https://orange-3dv-team.github.io/MoBack/?lang=zh)、[Stage-1 文生视频条件器](guides/setup.md#stage1)与 [AI 编程助手自动配置](AGENTS.md)。
+
+## 三种方式，控制同一镜头
+
+无论是绿幕素材还是实拍镜头，直接输入即可。MoBack 在生成新场景的同时自然重塑主体光影，保留人物特征、画面细节与运动轨迹，全程无需手绘蒙版。
+
+| 引导方式 | 提供内容 | 适用场景 |
+| :--- | :--- | :--- |
+| **文字描述** | 用几句话描述新场景、氛围与光线方向。 | 快速探索创意与重打光效果（[查看示例](https://orange-3dv-team.github.io/MoBack/?lang=zh#gallery)） |
+| **背景参考图** | 提供 1–3 张目标场景照片，将主体自然融入其中。 | 精准还原实景场地或指定背景 |
+| **编辑关键帧** | 编辑镜头中的 1–3 帧画面，让整段视频延续同一风格。 | 精细美术把控与跨帧视觉一致 |
+
+## 工作原理
+
+MoBack 将视觉语言模型与视频扩散主干统一到同一框架中，让单一模型即可理解文字指令、背景参考图与编辑关键帧，并在一次生成中同步完成新场景合成与前景重打光。在此基础上，**MoBack-Turbo** 将推理蒸馏至 4 步，大幅提升本地生成速度。
+
+<p align="center">
+  <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh#method"><img src="assets/moback_method.webp" alt="MoBack 整体架构图" width="100%"></a>
+</p>
+
+[阅读论文](https://arxiv.org/pdf/2612.03507) · [评测结果](https://orange-3dv-team.github.io/MoBack/?lang=zh#results)
+
+<a id="quickstart"></a>
+
+## 开始使用
+
+支持 Linux 和 Windows，需要一张支持 BF16 的 NVIDIA 显卡。[查看显存配置](guides/setup.md#lower-gpu-memory-use)
+
+### ComfyUI
+
+在 ComfyUI-Manager 中搜索安装 **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)**，或使用 Comfy CLI：
+
+```bash
+comfy node install comfyui-moback
+```
+
+下载开箱即用的工作流（[文字引导](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_a_text_edit.json) · [背景参考](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_b_bg_reference.json) · [关键帧传播](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_c_keyframe_propagation.json)），并按 [ComfyUI 安装指南](guides/setup.zh-CN.md#comfyui)放置模型权重。
+
+<a id="python"></a>
+<a id="demo"></a>
+
+### Python 与 AI 编程助手
+
+- **分步部署指南** — 查看 [Python 安装指南](guides/setup.zh-CN.md#python)，配置环境并下载权重。
+- **运行示例** — 环境和权重准备好后，[用内置舞者视频试做一次换景](guides/setup.zh-CN.md#demo)。
+- **AI 编程助手自动配置** — 将 [`AGENTS.md`](AGENTS.md) 交给编程助手，自动检测硬件与下载源、下载所需权重并跑通示例。
+
+## 论文引用
+
+如果 MoBack 对你的研究或项目有所帮助，欢迎引用我们的论文：
+
+```bibtex
+@article{shao2026moback,
+  title         = {MoBack: End-to-End Video Background Replacement with Versatile Guidance},
+  author        = {Dingbao Shao and Bojun Xiong and Shuai Huang and Jiawei Lu and Jun Liang and Ying Tai and Yunlong Feng and Zili Yi and Jing Li},
+  journal       = {arXiv preprint arXiv:2612.03507},
+  year          = {2026},
+  eprint        = {2612.03507},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.03507}
+}
+```
+
+## 致谢与许可
+
+MoBack 的实现得益于以下优秀开源项目的支持与启发：
+
+- **[Wan](https://github.com/Wan-Video/Wan2.1)** & **[VideoX-Fun](https://github.com/aigc-apps/VideoX-Fun)** — 视频生成主干模型与 VAE
+- **[LightX2V](https://github.com/ModelTC/LightX2V)** — 四步蒸馏框架
+- **[FastVideo](https://github.com/hao-ai-lab/FastVideo)** — 块稀疏注意力算子，改编自 [`10bdf5e`](https://github.com/hao-ai-lab/FastVideo/commit/10bdf5e076b8b2a0152a365bd0f0ebb4c7230a04) · [`LICENSE`](ops/fastvideo/LICENSE)
+- **[FlowPortal](https://github.com/gaowenshuo/FlowPortalRelease)** — MoBack-100K 合成训练数据对构建
+- **[AVE](https://github.com/wangf3014/AVE)**（[arXiv:2610.11037](https://arxiv.org/abs/2610.11037)）— 启发 [`edit_keyframes.py`](edit_keyframes.py) 的多轮关键帧编辑思路
+
+预训练模型权重遵循各自对应的开源协议。本仓库代码基于 **[Apache License 2.0](LICENSE)** 开源。
