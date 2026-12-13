@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  四组镜头均仅用文字引导。<a href="https://orange-3dv-team.github.io/MoBack/?lang=zh">前往项目页滑动对比 →</a> · <a href="examples/screening.md">复现这些镜头</a>
+  覆盖文字、背景参考图与编辑关键帧三种引导，均只需 4 步完成。<a href="https://orange-3dv-team.github.io/MoBack/?lang=zh">前往项目页滑动对比 →</a> · <a href="examples/screening.md">复现这些镜头</a>
 </p>
 
 ## 最新动态

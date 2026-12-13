@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  All four shots are guided by text alone. <a href="https://orange-3dv-team.github.io/MoBack/">Compare interactively →</a> · <a href="examples/screening.md">Reproduce these shots</a>
+  Text, background photo, and edited keyframe guidance — all in 4 steps. <a href="https://orange-3dv-team.github.io/MoBack/">Compare interactively →</a> · <a href="examples/screening.md">Reproduce these shots</a>
 </p>
 
 ## News
