@@ -314,6 +314,13 @@ class QwenMultimodalInputProtocol:
             )
             for conversation in conversations
         ]
+        if not source_is_image:
+            # Qwen adds vision boundaries around each timestamped frame group.
+            # Leave just the video placeholder so processors that expand it in
+            # place don't retain a second pair around the entire clip.
+            video = self.processor.video_token
+            wrapped = self.processor.vision_start_token + video + self.processor.vision_end_token
+            prompts = [prompt.replace(wrapped, video, 1) for prompt in prompts]
         processed = self.processor(
             text=prompts,
             **({"images": images} if images else {}),

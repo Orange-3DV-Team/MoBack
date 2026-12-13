@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from inspect import signature
 from typing import Mapping, Sequence
 
 import torch
@@ -10,9 +11,23 @@ from torch import nn
 from transformers.models.qwen3_vl.modeling_qwen3_vl import (
     Qwen3VLModel,
     Qwen3VLPreTrainedModel,
+    Qwen3VLTextModel,
+    Qwen3VLVisionModel,
 )
 
 from .qwen_multimodal_input import DEFAULT_SYSTEM_PROMPT, QueryMultimodalInputProtocol
+
+
+# The explicit key mappings remove "model." already. Transformers 4.57
+# otherwise strips that prefix a second time and discards the mapped keys.
+class _StandaloneTextModel(Qwen3VLTextModel):
+    base_model_prefix = ""
+    _keys_to_ignore_on_load_unexpected = [r"^model\.visual\.", r"^lm_head\.weight$"]
+
+
+class _StandaloneVisionModel(Qwen3VLVisionModel):
+    base_model_prefix = ""
+    _keys_to_ignore_on_load_unexpected = [r"^model\.language_model\.", r"^lm_head\.weight$"]
 
 
 class _QueryQwen3VLModel(Qwen3VLModel):
@@ -22,11 +37,32 @@ class _QueryQwen3VLModel(Qwen3VLModel):
     No post_init is needed: both supplied components already have their weights.
     """
 
+    # Older Qwen versions infer media types directly from the input IDs.
+    _rope_uses_types = "mm_token_type_ids" in signature(Qwen3VLModel.get_rope_index).parameters
+
     def __init__(self, config, language_model, visual=None):
         Qwen3VLPreTrainedModel.__init__(self, config)
         self.language_model = language_model
         self.visual = visual
         self.rope_deltas = None
+
+    def prefix_positions(self, tokens):
+        input_ids = tokens["input_ids"]
+        kwargs = {}
+        if self._rope_uses_types:
+            types = tokens.get("mm_token_type_ids")
+            if types is None:
+                types = (input_ids == self.config.image_token_id).long()
+                types.masked_fill_(input_ids == self.config.video_token_id, 2)
+            kwargs["mm_token_type_ids"] = types
+        positions, _ = self.get_rope_index(
+            input_ids,
+            image_grid_thw=tokens.get("image_grid_thw"),
+            video_grid_thw=tokens.get("video_grid_thw"),
+            attention_mask=tokens["attention_mask"],
+            **kwargs,
+        )
+        return positions
 
 
 class QueryConnectorRMSNorm(nn.Module):
@@ -179,9 +215,7 @@ class Qwen3VLQueryConditioner(nn.Module):
 
     @staticmethod
     def _load_visual_backbone(config, qwen_config, torch_dtype):
-        from transformers.models.qwen3_vl.modeling_qwen3_vl import Qwen3VLVisionModel
-
-        model, info = Qwen3VLVisionModel.from_pretrained(
+        model, info = _StandaloneVisionModel.from_pretrained(
             config.base_model_path,
             config=qwen_config.vision_config,
             dtype=torch_dtype,
@@ -189,16 +223,11 @@ class Qwen3VLQueryConditioner(nn.Module):
             key_mapping={r"^model\.visual\.": ""},
             output_loading_info=True,
         )
-        unexpected = [
-            key
-            for key in info.get("unexpected_keys", ())
-            if not key.startswith("model.language_model.") and key != "lm_head.weight"
-        ]
         if (
             info.get("missing_keys")
             or info.get("mismatched_keys")
             or info.get("error_msgs")
-            or unexpected
+            or info.get("unexpected_keys")
         ):
             raise RuntimeError(f"Qwen visual checkpoint did not load completely: {info}")
         return model
@@ -206,14 +235,13 @@ class Qwen3VLQueryConditioner(nn.Module):
     @staticmethod
     def _load_text_backbone(config, torch_dtype):
         from transformers import AutoConfig
-        from transformers.models.qwen3_vl.modeling_qwen3_vl import Qwen3VLTextModel
 
         source_config = AutoConfig.from_pretrained(config.base_model_path)
         if source_config.model_type != "qwen3_vl":
             raise ValueError("base_model_path must point to a full Qwen3-VL pretrained checkpoint")
         # Explicit mapping avoids silently initializing the decoder when extracting
         # it from a full multimodal checkpoint. Safetensors only loads matched keys.
-        model, info = Qwen3VLTextModel.from_pretrained(
+        model, info = _StandaloneTextModel.from_pretrained(
             config.base_model_path,
             config=source_config.text_config,
             dtype=torch_dtype,
@@ -221,16 +249,11 @@ class Qwen3VLQueryConditioner(nn.Module):
             key_mapping={r"^model\.language_model\.": ""},
             output_loading_info=True,
         )
-        unexpected = [
-            key
-            for key in info.get("unexpected_keys", ())
-            if not key.startswith("model.visual.") and key != "lm_head.weight"
-        ]
         if (
             info.get("missing_keys")
             or info.get("mismatched_keys")
             or info.get("error_msgs")
-            or unexpected
+            or info.get("unexpected_keys")
         ):
             raise RuntimeError(f"Qwen text checkpoint did not load completely: {info}")
         return model
@@ -355,13 +378,7 @@ class Qwen3VLQueryConditioner(nn.Module):
             )
             # Compute M-RoPE while the original token IDs are available. Passing
             # only expanded inputs_embeds otherwise loses image/video positions.
-            prefix_positions, _ = self.backbone.get_rope_index(
-                tokens["input_ids"],
-                mm_token_type_ids=tokens["mm_token_type_ids"],
-                image_grid_thw=tokens.get("image_grid_thw"),
-                video_grid_thw=tokens.get("video_grid_thw"),
-                attention_mask=tokens["attention_mask"],
-            )
+            prefix_positions = self.backbone.prefix_positions(tokens)
         prefix = self.backbone.get_input_embeddings()(tokens["input_ids"])
         queries = learned_queries.to(prefix.dtype).unsqueeze(0).expand(prefix.shape[0], -1, -1)
         inputs_embeds = torch.cat((prefix, queries), dim=1)
