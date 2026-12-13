@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://orange-3dv-team.github.io/MoBack/start/">
   <meta property="og:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/quickstart.jpg">
-  <meta property="og:description" content="Four shots. Four editable workflows. Try video background replacement in ComfyUI or Python.">
+  <meta property="og:description" content="Four shots across text, background photo, and keyframe guidance. Try MoBack-Turbo in ComfyUI or Python.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/brand/MoBack-icon.png">
   <link rel="stylesheet" href="../styles.css">
@@ -25,27 +25,25 @@
       </a>
 
       <div class="nav-actions">
-        <a data-home href="../" data-zh="论文主页">Project page</a>
+        <a data-home href="../" data-zh="项目主页">Project page</a>
         <button id="langToggle" class="nav-btn" type="button" aria-label="Switch language">中文</button>
         <a class="nav-gh-link" href="https://github.com/Orange-3DV-Team/MoBack" target="_blank" rel="noopener" aria-label="GitHub repository">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
           <span>GitHub</span>
         </a>
-
       </div>
     </div>
-
   </header>
 
   <main class="container" id="screening">
     <div class="showcase">
       <a class="eyebrow" data-home href="../"><i></i>MoBack: End-to-End Video Background Replacement with Versatile Guidance</a>
       <h1>MoBack<span>-Turbo</span></h1>
-      <p data-zh="四步完成视频换景和主体重打光。选中镜头，即可获取对应的提示词、随机种子和工作流。">Replace the background and relight the subject in four steps. Pick a shot to get its prompt, seed and workflow.</p>
+      <p data-zh="只需四步完成视频换景与主体重打光。选择下方任意镜头，体验文字、背景图或关键帧引导。">Replace video backgrounds and relight subjects in four steps. Pick any shot below to try text, background photo, or keyframe guidance.</p>
       <div class="viewer"></div>
     </div>
     <article>
-      <h2 data-zh="开始使用">Get started</h2>
+      <h2 data-zh="快速上手">Get started</h2>
       <div class="options">
         <div data-group="mode"><button value="comfy">ComfyUI</button><button value="python">Python</button></div>
         <div data-group="hub"><button value="hf">Hugging Face</button><button value="ms">ModelScope</button></div>
@@ -57,10 +55,10 @@
         <a id="manual"></a>
       </section>
       <section>
-        <h3><small>02</small><span data-zh="下载权重">Get the weights</span><span id="size"></span></h3>
+        <h3><small>02</small><span data-zh="下载模型">Download the models</span><span id="size"></span></h3>
         <div class="comfy">
-          <p data-zh="选择一组高、低噪声专家，与两个 query 文件放在同一层，重启 ComfyUI。">Put one pair of experts beside both query files, then restart ComfyUI.</p>
-          <div data-group="precision"><button value="fp8">Scaled FP8</button><button value="bf16">BF16</button></div>
+          <p data-zh="选择一种精度（推荐 FP8，下载更小），将模型文件按下方目录放好后重启 ComfyUI。">Pick a model precision (FP8 is smaller and recommended for most GPUs), place the files into the folders below, then restart ComfyUI.</p>
+          <div data-group="precision"><button value="fp8" data-zh="FP8（推荐）">FP8 (Recommended)</button><button value="bf16" data-zh="BF16（完整精度）">BF16 (Full)</button></div>
           <dl>
             <dt>ComfyUI/models/moback/MoBack-Turbo/</dt>
             <dd><a id="experts"></a><a id="query">query_ema.safetensors + query_contract.json ↗</a></dd>
@@ -71,19 +69,27 @@
           </dl>
         </div>
         <div class="python">
-          <p data-zh="分片版 BF16，含加速适配器、Qwen3-VL 和 Wan VAE。预留约 90 GB 磁盘空间。">Sharded BF16 with Turbo adapters, Qwen3-VL and the Wan VAE. Allow 90 GB of disk space.</p>
+          <p data-zh="下载 MoBack-Turbo 及依赖模型，请预留约 90 GB 可用磁盘空间。">Download MoBack-Turbo and its companion models. Reserve about 90 GB of free disk space.</p>
           <div class="snippet"><pre id="download"></pre><button data-copy-target="download"><span data-zh="复制">Copy</span></button></div>
         </div>
       </section>
       <section>
-        <h3><small>03</small><span id="shot"></span></h3>
+        <h3><small>03</small><span id="shot"></span><span id="shot-mode" class="mode-tag"></span></h3>
         <p id="instructions"></p>
+        <div id="shot-ref-preview" class="ref-preview" hidden>
+          <img id="shot-ref-img" alt="">
+          <div class="ref-preview-info">
+            <strong id="shot-ref-title"></strong>
+            <span id="shot-ref-desc"></span>
+          </div>
+        </div>
         <div class="launch">
           <a id="workflow" class="start-link comfy" download></a>
+          <a id="ref-download" download hidden></a>
           <a id="stock" target="_blank" rel="noopener"></a>
         </div>
         <div class="snippet python"><pre id="run"></pre><button data-copy-target="run"><span data-zh="复制">Copy</span></button></div>
-        <p class="note" data-zh="官网示例用 Python 分片权重渲染。不同精度和解码器会影响结果。原片遵循 Mixkit 许可。">The examples used the sharded Python model. Precision and video decoding can affect the result. Mixkit terms apply to the source footage.</p>
+        <p class="note" data-zh="示例视频使用完整精度渲染；切换 FP8 或不同视频解码器可能带来细微差异。原片遵循 Mixkit 免费素材许可。">Preview clips were rendered at full precision; FP8 or different video decoders may produce subtle variations. Source clips are licensed under Mixkit.</p>
       </section>
     </article>
   </main>
@@ -95,164 +101,83 @@
     {
       "id": 5,
       "type": "Note",
-      "pos": [
-        0,
-        -180
-      ],
-      "size": [
-        860,
-        140
-      ],
+      "pos": [0, -180],
+      "size": [860, 140],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
       "title": "MoBack-Turbo — Task A (Text-Guided Background Replacement)",
-      "properties": {
-        "text": ""
-      },
+      "properties": { "text": "" },
       "widgets_values": [
-        "Based on ShaoDingBao/ComfyUI-MoBack Task A (Apache-2.0). Adapted for the MoBack project page.\nChoose the matching 1920 × 1080 Mixkit source in LoadVideo.\nPlace both experts and both query files in models/moback/MoBack-Turbo/.\nSetup and credits: https://orange-3dv-team.github.io/MoBack/start/"
+        "Based on ShaoDingBao/ComfyUI-MoBack (Apache-2.0). Adapted for the MoBack project page.\nChoose the matching 1920 x 1080 Mixkit source in LoadVideo.\nSetup and credits: https://orange-3dv-team.github.io/MoBack/start/"
       ]
     },
     {
       "id": 1,
       "type": "MoBackModelLoader",
-      "pos": [
-        0,
-        0
-      ],
-      "size": [
-        340,
-        130
-      ],
+      "pos": [0, 0],
+      "size": [340, 130],
       "flags": {},
       "order": 1,
       "mode": 0,
       "inputs": [],
       "outputs": [
-        {
-          "name": "moback_model",
-          "type": "MOBACK_MODEL",
-          "links": [
-            1
-          ],
-          "slot_index": 0
-        }
+        { "name": "moback_model", "type": "MOBACK_MODEL", "links": [1], "slot_index": 0 }
       ],
-      "properties": {
-        "Node name for S&R": "MoBackModelLoader"
-      },
-      "widgets_values": [
-        "MoBack-Turbo",
-        "Qwen3-VL-8B-Instruct",
-        "Wan2.1_VAE.pth",
-        true
-      ]
+      "properties": { "Node name for S&R": "MoBackModelLoader" },
+      "widgets_values": ["MoBack-Turbo", "Qwen3-VL-8B-Instruct", "Wan2.1_VAE.pth", true]
     },
     {
       "id": 2,
       "type": "LoadVideo",
-      "pos": [
-        0,
-        180
-      ],
-      "size": [
-        340,
-        250
-      ],
+      "pos": [0, 180],
+      "size": [340, 250],
       "flags": {},
       "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [
-        {
-          "name": "VIDEO",
-          "type": "VIDEO",
-          "links": [
-            2
-          ],
-          "slot_index": 0
-        }
+        { "name": "VIDEO", "type": "VIDEO", "links": [2], "slot_index": 0 }
       ],
-      "properties": {
-        "Node name for S&R": "LoadVideo"
-      },
-      "widgets_values": [
-        "source.mp4"
-      ]
+      "properties": { "Node name for S&R": "LoadVideo" },
+      "widgets_values": ["source.mp4"]
     },
     {
       "id": 3,
       "type": "MoBackVideoEdit",
-      "pos": [
-        420,
-        0
-      ],
-      "size": [
-        440,
-        520
-      ],
+      "pos": [420, 0],
+      "size": [440, 520],
       "flags": {},
       "order": 3,
       "mode": 0,
       "inputs": [
-        {
-          "name": "moback_model",
-          "type": "MOBACK_MODEL",
-          "link": 1
-        },
-        {
-          "name": "video",
-          "type": "VIDEO",
-          "link": 2
-        },
-        {
-          "name": "images",
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "name": "reference_images",
-          "type": "IMAGE",
-          "link": null
-        }
+        { "name": "moback_model", "type": "MOBACK_MODEL", "link": 1 },
+        { "name": "video", "type": "VIDEO", "link": 2 },
+        { "name": "images", "type": "IMAGE", "link": null },
+        { "name": "reference_images", "type": "IMAGE", "link": null }
       ],
       "outputs": [
-        {
-          "name": "video",
-          "type": "VIDEO",
-          "links": [
-            3
-          ],
-          "slot_index": 0
-        },
-        {
-          "name": "images",
-          "type": "IMAGE",
-          "links": null,
-          "slot_index": 1
-        }
+        { "name": "video", "type": "VIDEO", "links": [3], "slot_index": 0 },
+        { "name": "images", "type": "IMAGE", "links": null, "slot_index": 1 }
       ],
-      "properties": {
-        "Node name for S&R": "MoBackVideoEdit"
-      },
+      "properties": { "Node name for S&R": "MoBackVideoEdit" },
       "widgets_values": [
         "A: Text-Guided Replacement",
-        "Replace the background with a neon-lit rainy cyberpunk street at night. Harmonize the lighting on the subject.",
+        "",
         42,
         "fixed",
         49,
         0,
         1,
         "",
-        "original",
+        "fixed",
+        1280,
+        1280,
         720,
-        832,
-        480,
         "auto",
-        false,
+        true,
         "auto",
         24.0
       ]
@@ -260,60 +185,23 @@
     {
       "id": 4,
       "type": "SaveVideo",
-      "pos": [
-        940,
-        0
-      ],
-      "size": [
-        340,
-        280
-      ],
+      "pos": [940, 0],
+      "size": [340, 280],
       "flags": {},
       "order": 4,
       "mode": 0,
       "inputs": [
-        {
-          "name": "video",
-          "type": "VIDEO",
-          "link": 3
-        }
+        { "name": "video", "type": "VIDEO", "link": 3 }
       ],
       "outputs": [],
-      "properties": {
-        "Node name for S&R": "SaveVideo"
-      },
-      "widgets_values": [
-        "video/MoBack-TaskA",
-        "auto",
-        "auto"
-      ]
+      "properties": { "Node name for S&R": "SaveVideo" },
+      "widgets_values": ["video/MoBack-TaskA", "auto", "auto"]
     }
   ],
   "links": [
-    [
-      1,
-      1,
-      0,
-      3,
-      0,
-      "MOBACK_MODEL"
-    ],
-    [
-      2,
-      2,
-      0,
-      3,
-      1,
-      "VIDEO"
-    ],
-    [
-      3,
-      3,
-      0,
-      4,
-      0,
-      "VIDEO"
-    ]
+    [1, 1, 0, 3, 0, "MOBACK_MODEL"],
+    [2, 2, 0, 3, 1, "VIDEO"],
+    [3, 3, 0, 4, 0, "VIDEO"]
   ],
   "groups": [],
   "config": {},

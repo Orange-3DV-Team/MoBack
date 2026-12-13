@@ -2,36 +2,50 @@
 // from the same decoded frame, including while seeking or dropping frames.
 const takes = [
   {
-    "id": "mesa", "seed": 43, "start": 6,
+    "id": "mesa", "task": "A", "seed": 43, "start": 6,
     "en": "Sundown",
     "zh": "日落峡谷",
+    "modeEn": "Text",
+    "modeZh": "文字",
     "split": 0.524,
     "source": "https://mixkit.co/free-stock-video/man-sitting-on-white-horse-1156/",
     "prompt": "Replace the background with the towering red sandstone buttes of Monument Valley glowing orange at sunset, with luminous dust in the distance. A huge setting sun shines through thin clouds to the right of the white horse. Dramatic amber rim light traces its mane and the cowboy hat. Preserve the rider, the white horse, the framing and the original motion. Photorealistic western film."
   },
   {
-    "id": "trail", "seed": 42, "start": 11,
+    "id": "trail", "task": "A", "seed": 42, "start": 11,
     "en": "Thin ice",
     "zh": "冰湖飞驰",
+    "modeEn": "Text",
+    "modeZh": "文字",
     "split": 0.43,
     "source": "https://mixkit.co/free-stock-video/motorcyclist-doing-a-wheelie-in-the-desert-43090/",
     "prompt": "Replace the entire desert with a vast frozen alpine lake surrounded by towering jagged snow peaks at dawn. The rider performs a wheelie across blue ice, throwing fine powder snow in a trail behind the back tire. Mirror the bike and rider in the ice beneath them. Soft golden sunrise on the summits and icy blue fill light. Preserve the red motorcycle, rider, exact movement and tracking camera."
   },
   {
-    "id": "opera", "seed": 44, "start": 13,
+    "id": "opera", "task": "B", "seed": 44, "start": 13, "anchor": 0,
     "en": "Encore",
     "zh": "剧院独舞",
-    "split": 0.34,
+    "modeEn": "Background",
+    "modeZh": "背景图",
+    "ref": "opera-ref.jpg",
+    "refEn": "Background photo",
+    "refZh": "目标背景参考图",
+    "split": 0.36,
     "source": "https://mixkit.co/free-stock-video/portrait-of-a-ballerina-spinning-with-pink-background-40163/",
-    "prompt": "Replace the pink studio with an opulent historical opera house. The ballerina is dancing alone on a glossy dark wooden stage, behind her are sweeping curved balconies with gilded carvings, red velvet seats, and hundreds of glowing amber lights. A soft ivory spotlight from above highlights her face and translucent tutu, reflecting her feet on the stage. Preserve the dancer and her exact movement."
+    "prompt": "Replace the pink studio background using <Picture 1>. Place the ballerina standing in the spotlight on the wooden stage floor, harmonizing her skin, white-and-gold tutu, and soft stage shadow with the warm theater lighting. Preserve the dancer and her exact choreography."
   },
   {
-    "id": "lantern", "seed": 145, "start": 10,
+    "id": "lantern", "task": "C", "seed": 145, "start": 10, "anchor": 0,
     "en": "Lanterns",
     "zh": "夜樱灯影",
+    "modeEn": "Keyframe",
+    "modeZh": "关键帧",
+    "ref": "lantern-ref.jpg",
+    "refEn": "Edited keyframe · Frame 01",
+    "refZh": "编辑关键帧 · 第 01 帧",
     "split": 0.51,
     "source": "https://mixkit.co/free-stock-video/blonde-girl-smiling-head-on-on-the-street-4815/",
-    "prompt": "Replace the entire background with a tranquil Japanese garden at blue hour. A canopy of softly glowing round amber paper lanterns hangs among dark indigo trees and pink cherry blossoms, filling the frame behind her in soft focus. A few petals drift gently past in the distance. Warm peach light illuminates her face and golden hair from the right, subtle cool blue rim light on the left. Preserve the same woman in a black shirt, her facial features, smile, windblown hair and exact movement. Photorealistic portrait with natural skin tone, shallow depth of field."
+    "prompt": "Propagate the edited night canal, glowing paper lanterns, cherry blossoms, and warm twilight portrait lighting from <Picture 1> at frame 0 across the entire video. Preserve the woman, her facial features, smile, windblown hair, black shirt, and exact movement."
   }
 ];
 
@@ -52,14 +66,27 @@ function setupScreening() {
       <button type="button" class="run" aria-label="Pause"><span></span></button>
       <input type="range" class="timeline" min="0" max="48" value="0" aria-label="Frame">
       <output>01 / 49</output>
-      <button type="button" class="show-prompt" aria-expanded="false" aria-controls="direction">Prompt +</button>
+      <button type="button" class="show-prompt" aria-expanded="false" aria-controls="direction">
+        <img class="ref-mini" alt="" hidden>
+        <span class="show-prompt-label">Prompt +</span>
+      </button>
     </div>
     </div>
     <div id="direction" hidden>
-      <p id="shot-prompt" lang="en"></p>
-      <button type="button" data-copy-target="shot-prompt"><span data-i18n="take.copy">Copy prompt</span></button>
-      <a class="recipe-link" href="start/"></a>
-      <a id="source-credit" target="_blank" rel="noopener"></a>
+      <div class="direction-body">
+        <figure class="ref-card" hidden>
+          <a class="ref-full" target="_blank" rel="noopener"><img alt=""></a>
+          <figcaption></figcaption>
+        </figure>
+        <div class="direction-copy">
+          <p id="shot-prompt" lang="en"></p>
+          <div class="direction-actions">
+            <button type="button" data-copy-target="shot-prompt"><span data-i18n="take.copy">Copy prompt</span></button>
+            <a class="recipe-link" href="start/"></a>
+            <a id="source-credit" target="_blank" rel="noopener"></a>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="scene-list"></div>
     <p class="video-error" role="alert" hidden data-i18n="take.error">Unable to load the clip. Try a different scene or watch the film below.</p>
@@ -73,7 +100,15 @@ function setupScreening() {
   const timeline = get(".timeline");
   const play = get(".run");
   const reveal = get(".show-prompt");
+  const revealLabel = get(".show-prompt-label");
+  const refMini = get(".ref-mini");
   const prompt = get("#direction");
+  const dirBody = get(".direction-body");
+  const refCard = get(".ref-card");
+  const refFull = get(".ref-full");
+  const refImg = refCard.querySelector("img");
+  const refCap = refCard.querySelector("figcaption");
+  const afterTag = get(".after");
   const credit = get("#source-credit");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let active = 0;
@@ -107,7 +142,7 @@ function setupScreening() {
     root.style.setProperty("--split", (100 * x / w) + "%");
     get(".divider").hidden = x === 0 || x === w;
     get(".before").hidden = x < w * .24;
-    get(".after").hidden = x > w * .76;
+    afterTag.hidden = x > w * .76;
     if (ready && !video.seeking && Number.isFinite(video.duration)) {
       const frame = Math.min(48, Math.floor(video.currentTime / video.duration * 49));
       timeline.value = frame;
@@ -136,19 +171,29 @@ function setupScreening() {
   }
 
   function language() {
+    const take = takes[active];
     buttons.forEach((button, i) => {
       button.querySelector("strong").textContent = label(takes[i].en, takes[i].zh);
+      button.querySelector(".scene-mode").textContent = label(takes[i].modeEn, takes[i].modeZh);
     });
+    afterTag.textContent = "MoBack · " + label(take.modeEn, take.modeZh);
     split.setAttribute("aria-label", label("Drag to compare original and edit", "拖动对比原片与结果"));
-    canvas.setAttribute("aria-label", label(takes[active].en, takes[active].zh));
+    canvas.setAttribute("aria-label", label(take.en, take.zh));
     timeline.setAttribute("aria-label", label("Frame", "帧"));
-    reveal.textContent = label("Prompt", "提示词") + (prompt.hidden ? " +" : " −");
+    const toggleWord = take.ref
+      ? label(take.modeEn, take.modeZh)
+      : label("Prompt", "提示词");
+    revealLabel.textContent = toggleWord + (prompt.hidden ? " +" : " −");
+    if (take.ref) {
+      refCap.textContent = label(take.refEn, take.refZh);
+      refImg.alt = refCap.textContent;
+    }
     credit.textContent = label("Source footage on Mixkit ↗", "查看 Mixkit 原片 ↗");
     get("[data-copy-target] span").textContent = label("Copy prompt", "复制提示词");
     const link = get(".recipe-link");
     link.hidden = guide;
     link.textContent = label("Use this shot →", "复现镜头 →");
-    link.href = "start/?scene=" + takes[active].id + "&lang=" + state.lang;
+    link.href = "start/?scene=" + take.id + "&lang=" + state.lang;
     const start = document.querySelector("[data-start]");
     if (start) start.href = link.href;
     controls();
@@ -167,6 +212,16 @@ function setupScreening() {
     get(".video-error").hidden = true;
     prompt.querySelector("p").textContent = take.prompt;
     credit.href = take.source;
+    const hasRef = Boolean(take.ref);
+    refMini.hidden = !hasRef;
+    refCard.hidden = !hasRef;
+    dirBody.classList.toggle("has-ref", hasRef);
+    if (hasRef) {
+      const refSrc = assetBase + take.ref;
+      refMini.src = refSrc;
+      refImg.src = refSrc;
+      refFull.href = refSrc;
+    }
     if (!splitChanged) split.value = Math.round(take.split * Number(split.max));
     video.pause();
     video.src = assetBase + take.id + ".mp4";
@@ -183,9 +238,10 @@ function setupScreening() {
   const buttons = takes.map((take, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.innerHTML = '<img alt=""><span><small></small><strong></strong></span>';
+    button.dataset.task = take.task;
+    button.innerHTML = '<img alt=""><span class="scene-meta"><small><span class="scene-idx"></span><span class="scene-mode"></span></small><strong></strong></span>';
     button.querySelector("img").src = assetBase + take.id + "-thumb.jpg";
-    button.querySelector("small").textContent = number(index + 1);
+    button.querySelector(".scene-idx").textContent = number(index + 1);
     button.onclick = () => {
       select(index);
       if (location.protocol.startsWith("http")) {
@@ -245,7 +301,7 @@ function setupScreening() {
   document.addEventListener("visibilitychange", playback);
   const scene = new URLSearchParams(location.search).get("scene");
   const index = takes.findIndex(take => take.id === scene);
-  select(index < 0 ? (guide ? 1 : 0) : index);
+  select(index < 0 ? 0 : index);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     playback();

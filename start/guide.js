@@ -10,16 +10,56 @@ const repo = "https://github.com/Orange-3DV-Team/MoBack";
 const text = (en, zh) => state.lang === "en" ? en : zh;
 let shot;
 
+const TASK_LABELS = {
+  A: "A: Text-Guided Replacement",
+  B: "B: Background Reference",
+  C: "C: Keyframe Propagation"
+};
+
 function workflow(take) {
-  // Adapt the official Task A graph. Keep both experts on the folder loader.
   const graph = JSON.parse(el("template").textContent);
   const node = type => graph.nodes.find(n => n.type === type);
+  const edit = node("MoBackVideoEdit");
+  const note = node("Note");
   node("LoadVideo").widgets_values = [take.id + ".mp4"];
-  node("MoBackVideoEdit").widgets_values = [
-    "A: Text-Guided Replacement", take.prompt, take.seed, "fixed", 49,
-    take.start, 1, "", "fixed", 1280, 1280, 720, "auto", true, "auto", 24
+  edit.widgets_values = [
+    TASK_LABELS[take.task], take.prompt, take.seed, "fixed", 49,
+    take.start, 1, take.ref ? String(take.start + (take.anchor ?? 0)) : "",
+    "fixed", 1280, 1280, 720, "auto", true, "auto", 24
   ];
   node("SaveVideo").widgets_values[0] = "video/MoBack-" + take.id;
+
+  if (take.ref) {
+    note.title = take.task === "B"
+      ? "MoBack-Turbo — Task B (Background Reference Photo)"
+      : "MoBack-Turbo — Task C (Edited Keyframe Propagation)";
+    note.widgets_values = [
+      "Based on ShaoDingBao/ComfyUI-MoBack (Apache-2.0). Adapted for the MoBack project page.\n" +
+      "1. Load the 1920 x 1080 Mixkit source video in LoadVideo.\n" +
+      "2. Load " + take.ref + " in LoadImage.\n" +
+      "Setup and credits: https://orange-3dv-team.github.io/MoBack/start/"
+    ];
+    graph.last_node_id = 6;
+    graph.last_link_id = 4;
+    graph.nodes.push({
+      id: 6,
+      type: "LoadImage",
+      pos: [0, 470],
+      size: [340, 260],
+      flags: {},
+      order: 3,
+      mode: 0,
+      inputs: [],
+      outputs: [
+        { name: "IMAGE", type: "IMAGE", links: [4], slot_index: 0 },
+        { name: "MASK", type: "MASK", links: null, slot_index: 1 }
+      ],
+      properties: { "Node name for S&R": "LoadImage" },
+      widgets_values: [take.ref, "image"]
+    });
+    edit.inputs[3].link = 4;
+    graph.links.push([4, 6, 0, 3, 3, "IMAGE"]);
+  }
   return "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(graph, null, 2));
 }
 
@@ -30,22 +70,68 @@ function renderShot(take) {
   });
   const name = take[state.lang];
   el("shot").textContent = text("Try " + name, "试做「" + name + "」");
+  const modeTag = el("shot-mode");
+  modeTag.textContent = text(take.modeEn, take.modeZh);
+  modeTag.dataset.task = take.task;
+
   el("stock").href = take.source;
-  el("stock").textContent = text("Source on Mixkit ↗", "Mixkit 原片 ↗");
+  el("stock").textContent = text("Download source clip (Mixkit) ↗", "获取 Mixkit 原片 ↗");
   el("workflow").href = workflow(take);
   el("workflow").download = "MoBack-" + take.id + ".json";
   el("workflow").textContent = text("Download workflow ↓", "下载工作流 ↓");
-  el("instructions").textContent = state.mode === "comfy"
-    ? text("Drag the workflow into ComfyUI. In Load Video, choose the 1080p Mixkit clip. The prompt, frame range and seed are set for you.",
-           "将工作流拖入 ComfyUI，在 Load Video 中加载 Mixkit 的 1080p 原片。提示词、帧范围和种子已填好。")
-    : text("Save the 1080p Mixkit clip as " + take.id + ".mp4 in the repository root. Run with FFmpeg and a 24 GB GPU. Use a fresh output folder for each run.",
-           "把 Mixkit 的 1080p 原片保存到仓库根目录，命名为 " + take.id + ".mp4。以下命令使用 FFmpeg 和 24 GB 显卡。重复运行时请更换输出目录。");
+
+  const refBox = el("shot-ref-preview");
+  const refBtn = el("ref-download");
+  if (take.ref) {
+    const refUrl = "../assets/screening/" + take.ref;
+    refBox.hidden = false;
+    el("shot-ref-img").src = refUrl;
+    el("shot-ref-img").alt = text(take.refEn, take.refZh);
+    el("shot-ref-title").textContent = text(take.refEn, take.refZh);
+    el("shot-ref-desc").textContent = take.task === "B"
+      ? text("Guides the new location, stage lighting, and floor reflections.", "用于指定目标场景、舞台光线与地面倒影。")
+      : text("Edited first frame propagated consistently across all 49 frames.", "基于编辑后的首帧，将场景与人像光影延续至全部 49 帧。");
+    refBtn.hidden = false;
+    refBtn.href = refUrl;
+    refBtn.download = take.ref;
+    refBtn.textContent = take.task === "B"
+      ? text("Download background photo ↓", "下载背景参考图 ↓")
+      : text("Download edited keyframe ↓", "下载编辑关键帧 ↓");
+  } else {
+    refBox.hidden = true;
+    refBtn.hidden = true;
+  }
+
+  if (state.mode === "comfy") {
+    el("instructions").textContent = take.task === "B"
+      ? text("Drag the workflow into ComfyUI, load the 1080p Mixkit clip in Load Video, and load the background photo in Load Image. All settings are prefilled.",
+             "将工作流拖入 ComfyUI，在 Load Video 中加载 1080p 原片，并在 Load Image 中加载背景参考图即可运行，其余参数均已填好。")
+      : take.task === "C"
+      ? text("Drag the workflow into ComfyUI, load the 1080p Mixkit clip in Load Video, and load the edited first frame in Load Image. All settings are prefilled.",
+             "将工作流拖入 ComfyUI，在 Load Video 中加载 1080p 原片，并在 Load Image 中加载编辑后的首帧关键帧即可运行，其余参数均已填好。")
+      : text("Drag the workflow into ComfyUI and load the 1080p Mixkit clip in Load Video. The prompt and timing settings are already filled in.",
+             "将工作流拖入 ComfyUI，在 Load Video 中加载 1080p 原片即可运行，提示词与帧范围均已填好。");
+  } else {
+    const refStepEn = take.ref ? " Also place " + take.ref + " inside tmp/screening/." : "";
+    const refStepZh = take.ref ? " 同时将下载的 " + take.ref + " 放入 tmp/screening/ 目录。" : "";
+    el("instructions").textContent = text(
+      "Save the 1080p Mixkit clip as " + take.id + ".mp4 in the repository root." + refStepEn + " The command below trims the clip and runs on a 24 GB GPU (use a new output folder on reruns).",
+      "将 1080p 原片保存为仓库根目录下的 " + take.id + ".mp4。" + refStepZh + " 以下命令会裁剪片段并在 24 GB 显卡上运行（重跑时请更换输出目录）。"
+    );
+  }
+
   const id = take.id;
+  const manifestLine = take.ref
+    ? `cat <<'JSON' > tmp/screening/${id}.jsonl
+{"id": "${id}", "task": "${take.task}", "source_video": "tmp/screening/${id}.mp4", "reference_images": ["tmp/screening/${take.ref}"], "anchor_frame_indices": [${take.anchor ?? 0}], "prompt": ${JSON.stringify(take.prompt)}, "num_frames": 49, "seed": ${take.seed}}
+JSON`
+    : `grep '"id": "${id}"' examples/screening.jsonl > tmp/screening/${id}.jsonl`;
+
   el("run").textContent = `mkdir -p tmp/screening
 ffmpeg -nostdin -n -i ${id}.mp4 -an \\
   -vf "trim=start_frame=${take.start}:end_frame=${take.start + 49},setpts=N/(24*TB),scale=1280:720:flags=lanczos,setsar=1" \\
   -r 24 -frames:v 49 -c:v libx264 -preset fast -crf 10 -pix_fmt yuv420p -threads 6 tmp/screening/${id}.mp4
-grep '"id": "${id}"' examples/screening.jsonl > tmp/screening/${id}.jsonl
+${manifestLine}
 PYTORCH_ALLOC_CONF=expandable_segments:True python infer.py \\
   --model weights/MoBack-Turbo \\
   --lora weights/MoBack-Turbo/adapters \\
@@ -72,14 +158,14 @@ function renderGuide() {
   document.querySelectorAll("[data-group] button").forEach(button => {
     button.setAttribute("aria-pressed", state[button.parentNode.dataset.group] === button.value);
   });
-  el("install").textContent = comfy ? text("Install the nodes", "安装节点") : text("Set up Python", "准备 Python 环境");
+  el("install").textContent = comfy ? text("Install the plugin", "安装插件") : text("Set up Python", "配置 Python 环境");
   el("prereq").textContent = comfy
-    ? text("Use a CUDA GPU with BF16 support. Install ComfyUI-MoBack through ComfyUI-Manager or the Comfy CLI.",
-           "需要支持 BF16 的 CUDA 显卡。用 ComfyUI-Manager 搜索并安装 ComfyUI-MoBack，或使用 Comfy CLI。")
-    : text("Use Bash, Python 3.10+ and a CUDA GPU with BF16 support. Match the PyTorch build to your driver.",
-           "需要 Bash、Python 3.10+ 和支持 BF16 的 CUDA 显卡。请按驱动版本选择 PyTorch 构建。");
+    ? text("Requires an NVIDIA GPU (RTX 30-series or newer). Install ComfyUI-MoBack in ComfyUI-Manager or via the Comfy CLI.",
+           "需要 NVIDIA 显卡（RTX 30 系列及以上）。在 ComfyUI-Manager 中搜索安装 ComfyUI-MoBack，或通过 Comfy CLI 安装。")
+    : text("Requires Python 3.10+ and an NVIDIA GPU (RTX 30-series or newer). Adjust the PyTorch CUDA wheel to match your driver.",
+           "需要 Python 3.10+ 与 NVIDIA 显卡（RTX 30 系列及以上），请按本机驱动选择对应的 PyTorch CUDA 版本。");
   el("manual").href = comfy ? "https://github.com/ShaoDingBao/ComfyUI-MoBack#installation" : repo + "/blob/main/guides/" + text("setup.md#installation", "setup.zh-CN.md#python");
-  el("manual").textContent = text("Installation guide ↗", "安装说明 ↗");
+  el("manual").textContent = text("Full installation guide ↗", "完整安装指南 ↗");
   el("setup").textContent = comfy ? "comfy node install comfyui-moback" :
     `git clone --depth 1 ${repo}.git && cd MoBack
 python3 -m venv .venv && source .venv/bin/activate
