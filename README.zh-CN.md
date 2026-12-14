@@ -50,8 +50,6 @@ MoBack 将视觉语言模型与视频扩散主干统一到同一框架中，让�
   <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh#method"><img src="assets/moback_method.webp" alt="MoBack 整体架构图" width="100%"></a>
 </p>
 
-[评测结果](https://orange-3dv-team.github.io/MoBack/?lang=zh#results)
-
 <a id="quickstart"></a>
 
 ## 开始使用

@@ -52,8 +52,6 @@ MoBack pairs a vision-language model with a video diffusion backbone so one unif
   <a href="https://orange-3dv-team.github.io/MoBack/#method"><img src="assets/moback_method.webp" alt="MoBack architecture overview" width="100%"></a>
 </p>
 
-[Benchmark results](https://orange-3dv-team.github.io/MoBack/#results)
-
 <a id="setup--weights"></a>
 <a id="installation"></a>
 <a id="inference"></a>
