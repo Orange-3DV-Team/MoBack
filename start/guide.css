@@ -4,7 +4,7 @@
 }
 .guide .scene-list { gap:10px; }
 .guide .scene-list button { gap:7px; }
-.guide .scene-list img { width:31%; max-width:62px; }
+@media (min-width:721px) { .guide .scene-list img { width:31%; max-width:62px; } }
 .guide .scene-list small { gap:4px; font-size:.63rem; }
 .showcase { position:sticky; top:calc(var(--nav) + 36px); }
 .showcase:has(#direction:not([hidden])) { position:static; }
@@ -35,6 +35,9 @@ article a:hover { text-decoration:underline; }
 pre,dt { font: .81rem/1.65 var(--mono); overflow-wrap:anywhere; }
 pre { padding:0; white-space:pre-wrap; flex:1; min-width:0; }
 #manual { display:inline-block; margin-top:12px; }
+.manual-install { margin-top:12px; font-size:.88rem; }
+.manual-install summary { cursor:pointer; font-weight:510; color:var(--accent); }
+.manual-install p { margin-top:10px; }
 dl { margin:12px 0 0; }
 dt { color:var(--secondary); margin:14px 0 2px; }
 dd { margin:0; display:grid; gap:2px; overflow-wrap:anywhere; }
@@ -45,6 +48,8 @@ dd { margin:0; display:grid; gap:2px; overflow-wrap:anywhere; }
 .ref-preview-info span { font-size:.8rem; color:var(--secondary); }
 .launch { margin-top:16px; gap:16px 20px; }
 .launch .start-link { border-radius:8px; padding:11px 16px; color:white; text-decoration:none; }
+.authors { margin-top:18px; font-size:.84rem; color:var(--secondary); text-wrap:balance; }
+.authors a:hover { color:var(--accent); }
 .note { font-size:.8rem; color:var(--muted); margin-top:18px; }
 [data-mode=comfy] .python,[data-mode=python] .comfy { display:none; }
 @media (max-height:790px) { .showcase { position:static; } }

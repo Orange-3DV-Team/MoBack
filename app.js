@@ -571,7 +571,7 @@ const I18N = {
     "nav.benchmarks": "Benchmarks",
     "nav.cite": "Cite",
 
-    "take.tagline": "MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.",
+    "take.tagline": "MoBack-Turbo replaces backgrounds and relights subjects in four steps without masks. Guide it with text, photos or keyframes. Code and weights are public.",
     "take.copy": "Copy prompt",
     "take.start": "Get started",
     "take.before": "Original",
@@ -689,7 +689,7 @@ const I18N = {
     "nav.benchmarks": "评测对比",
     "nav.cite": "引用",
 
-    "take.tagline": "MoBack-Turbo 用四步完成视频换景和主体重打光。输入文字、背景图或编辑过的关键帧即可，无需手绘蒙版。",
+    "take.tagline": "用文字、背景图或关键帧引导 MoBack-Turbo，四步完成视频换景和主体重打光，无需手绘蒙版。推理代码已开源，模型权重可下载。",
     "take.copy": "复制提示词",
     "take.start": "开始使用",
     "take.before": "原片",

@@ -1,0 +1,16 @@
+# MoBack
+
+> MoBack is a video background replacement and relighting project by Dingbao Shao, Bojun Xiong and collaborators. MoBack-Turbo is its four-step model. The inference code is open source. Pretrained weights and ComfyUI workflows are publicly available.
+
+## Official resources
+
+- [Project and demos](https://orange-3dv-team.github.io/MoBack/): Compare text, background image and edited keyframe guidance.
+- [Authors and contributions](https://orange-3dv-team.github.io/MoBack/#authors): Dingbao Shao and Bojun Xiong contributed equally.
+- [Paper](https://arxiv.org/abs/2612.03507): MoBack: End-to-End Video Background Replacement with Versatile Guidance.
+- [Source code](https://github.com/Orange-3DV-Team/MoBack): Python inference, examples and Apache 2.0 license.
+- [Quickstart](https://orange-3dv-team.github.io/MoBack/start/): Python and ComfyUI installation, model placement and example workflows.
+- [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation): Official nodes and workflows. Use version 1.0.1 or newer.
+- [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo): MoBack-Turbo weights and English model card.
+- [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo): MoBack-Turbo weights and Chinese model card.
+
+Model weights are separate from the MoBack-100K dataset and MoBack-Bench evaluation data. The release of those data is subject to a separate review.

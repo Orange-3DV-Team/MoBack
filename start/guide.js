@@ -164,6 +164,7 @@ function renderGuide() {
   const model = (ms ? "lalaalla" : "ShaoDingBao") + "/MoBack-Turbo";
   const hub = ms ? "https://www.modelscope.cn/models/" : "https://huggingface.co/";
   const files = ms ? "/files" : "/tree/main";
+  el("all-authors").href = text("../#authors", "../?lang=zh#authors");
   document.documentElement.lang = text("en", "zh-CN");
   document.body.dataset.mode = state.mode;
   el("langToggle").textContent = text("中文", "EN");
@@ -176,18 +177,17 @@ function renderGuide() {
   });
   el("install").textContent = comfy ? text("Install the plugin", "安装插件") : text("Set up Python", "配置 Python 环境");
   el("prereq").textContent = comfy
-    ? text("Requires an NVIDIA GPU (RTX 30-series or newer). Install ComfyUI-MoBack in ComfyUI-Manager or via the Comfy CLI.",
-           "需要 NVIDIA 显卡（RTX 30 系列及以上）。在 ComfyUI-Manager 中搜索安装 ComfyUI-MoBack，或通过 Comfy CLI 安装。")
+    ? text("Use an NVIDIA GPU with BF16 support. In ComfyUI-Manager, search for ComfyUI-MoBack and click the version number. Choose 1.0.1 or newer and click Install. If the card shows 1.0.0, select Latest (1.0.1) in the menu.",
+           "需要支持 BF16 的 NVIDIA 显卡。在 ComfyUI-Manager 中搜索 ComfyUI-MoBack，点击版本号，选择 1.0.1 或更高版本后安装。若卡片显示 1.0.0，请在菜单里选 Latest (1.0.1)。")
     : text("Requires Python 3.10+ and an NVIDIA GPU (RTX 30-series or newer). Adjust the PyTorch CUDA wheel to match your driver.",
            "需要 Python 3.10+ 与 NVIDIA 显卡（RTX 30 系列及以上），请按本机驱动选择对应的 PyTorch CUDA 版本。");
   el("manual").href = comfy ? "https://github.com/ShaoDingBao/ComfyUI-MoBack#installation" : repo + "/blob/main/guides/" + text("setup.md#installation", "setup.zh-CN.md#python");
   el("manual").textContent = text("Full installation guide ↗", "完整安装指南 ↗");
-  el("setup").textContent = comfy ? "comfy node install comfyui-moback" :
-    `git clone --depth 1 ${repo}.git && cd MoBack
+  el("setup").textContent = `git clone --depth 1 ${repo}.git && cd MoBack
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements.txt "${ms ? "modelscope>=1.40.3" : "huggingface_hub>=0.34"}"`;
-  el("size").textContent = "≈ " + (comfy ? fp8 ? "52.1" : "80.2" : "82.7") + " GB";
+  el("size").textContent = "≈ " + (comfy ? fp8 ? "52.15" : "80.25" : "82.70") + " GB";
   el("experts").href = hub + model + (ms ? files : files + "/comfyui");
   el("experts").textContent = "moback_turbo_{high,low}_" + (fp8 ? "fp8_e4m3fn_scaled" : "bf16") + ".safetensors ↗";
   el("query").href = hub + model + files;

@@ -12,6 +12,24 @@
   <meta property="og:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/quickstart.jpg">
   <meta property="og:description" content="Four shots across text, background photo, and keyframe guidance. Try MoBack-Turbo in ComfyUI or Python.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:site_name" content="MoBack">
+  <meta property="og:image:alt" content="MoBack-Turbo quickstart for video background replacement">
+  <meta name="twitter:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/quickstart.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://orange-3dv-team.github.io/MoBack/start/",
+    "headline": "Get started with MoBack-Turbo",
+    "inLanguage": ["en", "zh-CN"],
+    "about": [
+      {"@id": "https://orange-3dv-team.github.io/MoBack/#code"},
+      {"@id": "https://orange-3dv-team.github.io/MoBack/#comfyui"}
+    ],
+    "isPartOf": {"@id": "https://orange-3dv-team.github.io/MoBack/"},
+    "citation": "https://arxiv.org/abs/2612.03507"
+  }
+  </script>
   <link rel="icon" href="../assets/brand/MoBack-icon.png">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../screening.css">
@@ -41,6 +59,7 @@
       <h1>MoBack<span>-Turbo</span></h1>
       <p data-zh="只需四步完成视频换景与主体重打光。选择下方任意镜头，体验文字、背景图或关键帧引导。">Replace video backgrounds and relight subjects in four steps. Pick any shot below to try text, background photo, or keyframe guidance.</p>
       <div class="viewer"></div>
+      <div class="authors"><a href="https://github.com/ShaoDingBao">Dingbao Shao</a> · <a href="https://ymxbj.github.io/">Bojun Xiong</a> · <a id="all-authors" href="../#authors" data-zh="作者与贡献">Authors &amp; contributions</a></div>
     </div>
     <article>
       <h2 data-zh="快速上手">Get started</h2>
@@ -51,7 +70,13 @@
       <section>
         <h3><small>01</small><span id="install"></span></h3>
         <p id="prereq"></p>
-        <div class="snippet"><pre id="setup"></pre><button data-copy-target="setup"><span data-zh="复制">Copy</span></button></div>
+        <details class="comfy manual-install">
+          <summary data-zh="或从 GitHub 手动安装">Or install from GitHub</summary>
+          <p data-zh="使用 ComfyUI 的 Python 环境，在 ComfyUI 根目录执行以下命令。">Run these commands in the ComfyUI directory with its Python environment active.</p>
+          <div class="snippet"><pre id="install-git">git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
+python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt</pre><button data-copy-target="install-git"><span data-zh="复制">Copy</span></button></div>
+        </details>
+        <div class="snippet python"><pre id="setup"></pre><button data-copy-target="setup"><span data-zh="复制">Copy</span></button></div>
         <a id="manual"></a>
       </section>
       <section>

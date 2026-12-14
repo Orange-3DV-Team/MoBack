@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="iVqYIZhzXFPDLcWkvM7LjMIAB0dECO-5CYDZAlQW76g">
   <title>MoBack: End-to-End Video Background Replacement with Versatile Guidance</title>
-  <meta name="description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.">
+  <meta name="description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps without masks. The inference code is open source and pretrained weights are available.">
   <meta name="keywords" content="MoBack, MoBack-Turbo, Video Background Replacement, Video Editing, Video Relighting, Wan2.2, Qwen3-VL, Diffusion Transformer, MLLM, ComfyUI, arXiv:2612.03507, Orange-3DV-Team">
   <meta name="author" content="Dingbao Shao, Bojun Xiong, Shuai Huang, Jiawei Lu, Jun Liang, Ying Tai, Yunlong Feng, Zili Yi, Jing Li">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MoBack">
   <meta property="og:title" content="MoBack: End-to-End Video Background Replacement with Versatile Guidance">
-  <meta property="og:description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.">
+  <meta property="og:description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps without masks. The inference code is open source and pretrained weights are available.">
   <meta property="og:url" content="https://orange-3dv-team.github.io/MoBack/">
   <meta property="og:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg">
   <meta property="og:image:secure_url" content="https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg">
@@ -32,7 +32,7 @@
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MoBack: End-to-End Video Background Replacement with Versatile Guidance">
-  <meta name="twitter:description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.">
+  <meta name="twitter:description" content="MoBack-Turbo replaces video backgrounds and relights subjects in four steps without masks. The inference code is open source and pretrained weights are available.">
   <meta name="twitter:image" content="https://orange-3dv-team.github.io/MoBack/assets/brand/screening.jpg">
   <meta name="twitter:image:alt" content="MoBack: End-to-End Video Background Replacement with Versatile Guidance">
 
@@ -59,6 +59,19 @@
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": "https://orange-3dv-team.github.io/MoBack/",
+        "name": "MoBack: End-to-End Video Background Replacement with Versatile Guidance",
+        "description": "MoBack-Turbo replaces video backgrounds and relights subjects in four steps without masks. The inference code is open source and pretrained weights are available.",
+        "dateModified": "2026-12-14",
+        "mainEntity": {"@id": "https://orange-3dv-team.github.io/MoBack/#paper"},
+        "about": [
+          {"@id": "https://orange-3dv-team.github.io/MoBack/#code"},
+          {"@id": "https://orange-3dv-team.github.io/MoBack/#weights"},
+          {"@id": "https://orange-3dv-team.github.io/MoBack/#comfyui"}
+        ]
+      },
+      {
         "@type": "ScholarlyArticle",
         "@id": "https://orange-3dv-team.github.io/MoBack/#paper",
         "headline": "MoBack: End-to-End Video Background Replacement with Versatile Guidance",
@@ -68,14 +81,10 @@
         "url": "https://orange-3dv-team.github.io/MoBack/",
         "mainEntityOfPage": "https://orange-3dv-team.github.io/MoBack/",
         "sameAs": [
-          "https://arxiv.org/abs/2612.03507",
-          "https://github.com/Orange-3DV-Team/MoBack",
-          "https://huggingface.co/ShaoDingBao/MoBack-Turbo",
-          "https://www.modelscope.cn/models/lalaalla/MoBack-Turbo"
+          "https://arxiv.org/abs/2612.03507"
         ],
         "identifier": "arXiv:2612.03507",
         "datePublished": "2026-12-02",
-        "dateModified": "2026-12-13",
         "inLanguage": ["en", "zh-CN"],
         "image": {
           "@type": "ImageObject",
@@ -95,7 +104,6 @@
           { "@type": "Person", "name": "Jing Li", "affiliation": "Orange Team, Moku Lab, HUJING Digital Media & Entertainment Group" }
         ],
         "keywords": "MoBack, MoBack-Turbo, Video Background Replacement, Video Editing, Wan2.2, Qwen3-VL, ComfyUI, Diffusion Transformer",
-        "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "encoding": {
           "@type": "MediaObject",
           "encodingFormat": "application/pdf",
@@ -105,17 +113,41 @@
       {
         "@type": "SoftwareSourceCode",
         "@id": "https://orange-3dv-team.github.io/MoBack/#code",
-        "name": "MoBack / MoBack-Turbo",
+        "name": "MoBack",
+        "alternateName": "MoBack-Turbo inference code",
         "description": "Open-source 4-step distilled video background replacement inference pipeline, custom Triton kernels, Stage-1 KD T2V conditioner, and native ComfyUI custom nodes.",
         "url": "https://orange-3dv-team.github.io/MoBack/",
         "codeRepository": "https://github.com/Orange-3DV-Team/MoBack",
         "programmingLanguage": "Python",
         "runtimePlatform": "PyTorch, CUDA, ComfyUI",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "sameAs": [
-          "https://huggingface.co/ShaoDingBao/MoBack-Turbo",
-          "https://www.modelscope.cn/models/lalaalla/MoBack-Turbo"
-        ]
+        "isAccessibleForFree": true,
+        "citation": {"@id": "https://orange-3dv-team.github.io/MoBack/#paper"},
+        "subjectOf": {"@id": "https://orange-3dv-team.github.io/MoBack/start/"}
+      },
+      {
+        "@type": "CreativeWork",
+        "@id": "https://orange-3dv-team.github.io/MoBack/#weights",
+        "name": "MoBack-Turbo",
+        "description": "Public four-step video background replacement and relighting weights for text, background image and edited keyframe guidance.",
+        "url": "https://huggingface.co/ShaoDingBao/MoBack-Turbo",
+        "sameAs": "https://www.modelscope.cn/models/lalaalla/MoBack-Turbo",
+        "isAccessibleForFree": true,
+        "citation": {"@id": "https://orange-3dv-team.github.io/MoBack/#paper"}
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://orange-3dv-team.github.io/MoBack/#comfyui",
+        "name": "ComfyUI-MoBack",
+        "description": "Official ComfyUI nodes for MoBack-Turbo. Use FP8 or BF16 weights on Linux and Windows.",
+        "codeRepository": "https://github.com/ShaoDingBao/ComfyUI-MoBack",
+        "programmingLanguage": "Python",
+        "runtimePlatform": "ComfyUI",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://registry.comfy.org/publishers/shaodingbao/nodes/comfyui-moback",
+        "isAccessibleForFree": true,
+        "about": {"@id": "https://orange-3dv-team.github.io/MoBack/#weights"},
+        "citation": {"@id": "https://orange-3dv-team.github.io/MoBack/#paper"}
       },
       {
         "@type": "VideoObject",
@@ -172,8 +204,8 @@
         <div class="billboard">
           <a class="eyebrow" href="https://arxiv.org/abs/2612.03507" target="_blank" rel="noopener"><i></i>arXiv · 2612.03507</a>
           <h1 lang="en"><span><b>Mo</b><b>Back</b>: End-to-End</span> <span>Video Background</span> <span>Replacement with</span> <span>Versatile Guidance</span></h1>
-          <p data-i18n="take.tagline">MoBack-Turbo replaces video backgrounds and relights subjects in four steps. Guide it with text, a photo or an edited frame. No masks required.</p>
-          <div class="hero-authors">
+          <p data-i18n="take.tagline">MoBack-Turbo replaces backgrounds and relights subjects in four steps without masks. Guide it with text, photos or keyframes. Code and weights are public.</p>
+          <div class="hero-authors" id="authors">
             <div class="author-list">
               <span><a href="https://github.com/ShaoDingBao" target="_blank" rel="noopener">Dingbao Shao</a><sup>1,2,*</sup></span>
               <span><a href="https://ymxbj.github.io/" target="_blank" rel="noopener">Bojun Xiong</a><sup>2,*,‡</sup></span>
@@ -216,7 +248,7 @@
         </div>
         <div class="viewer"></div>
       </div>
-      <div class="resources container">
+      <div class="resources container" id="downloads">
             <a class="action-pill" href="start/" data-start>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
               <span data-i18n="take.start">Get started</span>
