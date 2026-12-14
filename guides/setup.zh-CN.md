@@ -18,10 +18,11 @@ B、C 两种模式的参考图宽高要与原片一致。为每张图指定不�
 
 ## 使用 ComfyUI
 
-在 ComfyUI-Manager 中搜索 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)，或通过 Comfy CLI 安装[插件](https://registry.comfy.org/publishers/shaodingbao/nodes/comfyui-moback)。
+使用 ComfyUI 的 Python 环境，在 ComfyUI 根目录安装 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。请使用 1.0.1 或更高版本，已修复 Qwen3-VL 加载问题。
 
 ```bash
-comfy node install comfyui-moback
+git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
+python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 ```
 
 1. 从 [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files) 的 `comfyui/` 目录下载同一精度（Scaled FP8 或 BF16）的**高噪声和低噪声两个模型**。使用上表工作流时，将两个模型直接放在 `ComfyUI/models/moback/MoBack-Turbo/` 下，与 `query_ema.safetensors` 和 `query_contract.json` 同级。

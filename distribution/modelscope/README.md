@@ -55,7 +55,7 @@ tasks:
 
 ## ComfyUI 工作流
 
-1. 在 ComfyUI-Manager 中安装 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)。首次使用建议选 FP8，下载量更小。
+1. 从 GitHub 安装 [ComfyUI-MoBack 1.0.1 或更高版本](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。首次使用建议选 FP8，下载量更小。
 2. 在[模型文件](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files)中打开 `comfyui/`，下载同一精度的 `high` 和 `low` 两个文件，以及仓库根目录的 `query_contract.json` 和 `query_ema.safetensors`。将四个文件直接放到 `ComfyUI/models/moback/MoBack-Turbo/`。这对专家已合并 Turbo LoRA。
 3. 将 Qwen 完整目录放在 `ComfyUI/models/text_encoders/`，把 VAE 放在 `ComfyUI/models/vae/`。重启 ComfyUI，拖入下方任一工作流，选择原片和模型。
 

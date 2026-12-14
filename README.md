@@ -62,10 +62,11 @@ Runs locally on Linux and Windows with one BF16-capable NVIDIA GPU. [GPU memory 
 
 ### ComfyUI
 
-Install **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)** from ComfyUI-Manager or via the Comfy CLI:
+Install [ComfyUI-MoBack 1.0.1 or newer](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) from the ComfyUI directory using ComfyUI’s Python environment.
 
 ```bash
-comfy node install comfyui-moback
+git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
+python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 ```
 
 Download a starter workflow ([Text](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_a_text_edit.json) · [Background](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_b_bg_reference.json) · [Keyframes](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_c_keyframe_propagation.json)) and follow the [ComfyUI setup guide](guides/setup.md#comfyui) to place the model weights.

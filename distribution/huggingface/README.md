@@ -55,7 +55,7 @@ Pick **one row**. The last column includes [Qwen3-VL](https://huggingface.co/Qwe
 
 ## ComfyUI
 
-Install [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) in ComfyUI-Manager. Choose one precision in the [checkpoint folder](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui). Scaled FP8 is the smaller download. Both formats already include the Turbo adapters.
+Install [ComfyUI-MoBack 1.0.1 or newer from GitHub](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation). Choose one precision in the [checkpoint folder](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui). Scaled FP8 is the smaller download. Both formats already include the Turbo adapters.
 
 For the example workflows, place these files under `ComfyUI/models/`.
 

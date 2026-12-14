@@ -58,10 +58,11 @@ MoBack 将视觉语言模型与视频扩散主干统一到同一框架中，让�
 
 ### ComfyUI
 
-在 ComfyUI-Manager 中搜索安装 **[ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack)**，或使用 Comfy CLI：
+使用 ComfyUI 的 Python 环境，在 ComfyUI 根目录安装 [ComfyUI-MoBack 1.0.1 或更高版本](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。
 
 ```bash
-comfy node install comfyui-moback
+git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
+python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 ```
 
 下载开箱即用的工作流（[文字引导](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_a_text_edit.json) · [背景参考](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_b_bg_reference.json) · [关键帧传播](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_c_keyframe_propagation.json)），并按 [ComfyUI 安装指南](guides/setup.zh-CN.md#comfyui)放置模型权重。

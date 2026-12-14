@@ -16,26 +16,16 @@ For B and C, match the source resolution and assign each image a distinct, zero-
 
 ## ComfyUI
 
-Search for [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) in ComfyUI-Manager or install the [registered plugin](https://registry.comfy.org/publishers/shaodingbao/nodes/comfyui-moback) with the Comfy CLI.
+Install [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) from the ComfyUI directory using ComfyUI’s Python environment. Version 1.0.1 or newer includes the Qwen3-VL loading fixes.
 
 ```bash
-comfy node install comfyui-moback
+git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
+python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 ```
 
 1. Download the [single-file checkpoints](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui) for **both** high- and low-noise experts in one precision (scaled FP8 or BF16). For the workflows above, put both files directly in `ComfyUI/models/moback/MoBack-Turbo/` alongside `query_ema.safetensors` and `query_contract.json`.
 2. Place Qwen3-VL and the Wan VAE as shown in the [model placement guide](https://github.com/ShaoDingBao/ComfyUI-MoBack#model-weights).
 3. Restart ComfyUI, drag in a workflow JSON from the table above, and select your video and any references. Start with **A** to try a text prompt.
-
-<details>
-<summary>Manual plugin installation</summary>
-
-```bash
-cd /path/to/ComfyUI/custom_nodes
-git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git
-python -m pip install -r ComfyUI-MoBack/requirements.txt
-```
-
-</details>
 
 ---
 
