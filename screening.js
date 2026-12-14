@@ -50,6 +50,7 @@ const takes = [
 ];
 
 function setupScreening() {
+  const guide = document.body.classList.contains("guide");
   const root = document.getElementById("screening");
   const get = (selector) => root.querySelector(selector);
   get(".viewer").innerHTML = `
@@ -61,13 +62,18 @@ function setupScreening() {
       <span class="after">MoBack</span>
       <div class="divider" aria-hidden="true"><span><svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3 3 8l5 5M16 3l5 5-5 5"/></svg></span></div>
       <input class="wipe-range" type="range" min="0" max="1280" value="671" aria-label="Compare">
+      ${guide ? "" : `
+        <button class="ref-inset" type="button" data-zoom-src="" aria-haspopup="dialog" hidden>
+          <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m22 15-5-5-10 11"/></svg><b></b></span>
+          <img width="1280" height="720" alt="">
+        </button>`}
     </div>
     <div class="transport">
       <button type="button" class="run" aria-label="Pause"><span></span></button>
       <input type="range" class="timeline" min="0" max="48" value="0" aria-label="Frame">
       <output>01 / 49</output>
       <button type="button" class="show-prompt" aria-expanded="false" aria-controls="direction">
-        <img class="ref-mini" alt="" hidden>
+        ${guide ? '<img class="ref-mini" alt="" hidden>' : ""}
         <span class="show-prompt-label">Prompt +</span>
       </button>
     </div>
@@ -91,7 +97,6 @@ function setupScreening() {
     <div class="scene-list"></div>
     <p class="video-error" role="alert" hidden data-i18n="take.error">Unable to load the clip. Try a different scene or watch the film below.</p>
   `;
-  const guide = document.body.classList.contains("guide");
   const assetBase = guide ? "../assets/screening/" : "assets/screening/";
   const video = get("video");
   const canvas = get("canvas");
@@ -101,7 +106,8 @@ function setupScreening() {
   const play = get(".run");
   const reveal = get(".show-prompt");
   const revealLabel = get(".show-prompt-label");
-  const refMini = get(".ref-mini");
+  const refInset = get(".ref-inset");
+  const refMini = get(guide ? ".ref-mini" : ".ref-inset img");
   const prompt = get("#direction");
   const dirBody = get(".direction-body");
   const refCard = get(".ref-card");
@@ -142,6 +148,7 @@ function setupScreening() {
     get(".divider").hidden = x === 0 || x === w;
     get(".before").hidden = x < w * .24;
     afterTag.hidden = x > w * .76;
+    if (refInset) refInset.hidden = !takes[active].ref || x > w * .64;
     if (ready && !video.seeking && Number.isFinite(video.duration)) {
       const frame = Math.min(48, Math.floor(video.currentTime / video.duration * 49));
       timeline.value = frame;
@@ -181,13 +188,18 @@ function setupScreening() {
     split.setAttribute("aria-label", label("Drag to compare original and edit", "拖动对比原片与结果"));
     canvas.setAttribute("aria-label", label(take.en, take.zh));
     timeline.setAttribute("aria-label", label("Frame", "帧"));
-    const toggleWord = take.ref
+    const toggleWord = guide && take.ref
       ? label(take.modeEn, take.modeZh)
       : label("Prompt", "提示词");
     revealLabel.textContent = toggleWord + (prompt.hidden ? " +" : " −");
     if (take.ref) {
       refCap.textContent = label(take.refEn, take.refZh);
       refImg.alt = refCap.textContent;
+      if (refInset) {
+        refMini.alt = refCap.textContent;
+        refInset.querySelector("b").textContent = label("Reference", "参考图");
+        refInset.setAttribute("aria-label", label("Enlarge ", "放大") + refMini.alt);
+      }
     }
     credit.textContent = label("Source footage on Mixkit ↗", "查看 Mixkit 原片 ↗");
     get("[data-copy-target] span").textContent = label("Copy prompt", "复制提示词");
@@ -214,12 +226,14 @@ function setupScreening() {
     prompt.querySelector("p").textContent = take.prompt;
     credit.href = take.source;
     const hasRef = Boolean(take.ref);
-    refMini.hidden = !hasRef;
+    if (guide) refMini.hidden = !hasRef;
+    else refInset.hidden = !hasRef;
     refCard.hidden = !hasRef;
     dirBody.classList.toggle("has-ref", hasRef);
     if (hasRef) {
       const refSrc = assetBase + take.ref;
       refMini.src = refSrc;
+      if (refInset) refInset.dataset.zoomSrc = refSrc;
       refImg.src = refSrc;
       refFull.href = refSrc;
     }

@@ -1532,7 +1532,8 @@ function setupLightbox() {
     trigger.addEventListener("click", () => {
       img.src = trigger.dataset.zoomSrc;
       img.alt = trigger.querySelector("img").alt;
-      cap.innerHTML = t(trigger.dataset.zoomCapKey);
+      if (trigger.dataset.zoomCapKey) cap.innerHTML = t(trigger.dataset.zoomCapKey);
+      else cap.textContent = img.alt;
       closeBtn.setAttribute("aria-label", state.lang === "zh" ? "关闭" : "Close");
       document.body.classList.add("modal-open");
       modal.showModal();

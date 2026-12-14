@@ -43,10 +43,25 @@
 .after::before { content:''; display:inline-block; width:6px; height:6px; margin-right:6px; background:#ff8b39; vertical-align:2px; border-radius:50%; }
 .divider { position:absolute; inset:0 auto 0 var(--split); width:2px; transform:translateX(-50%); background:#fff; box-shadow:0 0 6px #0003; }
 .divider span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:#fff; color:#151619; box-shadow:0 1px 6px #0003; }
-.comparison:has(:focus-visible) .divider span { outline:3px solid var(--accent); }
+.comparison:has(.wipe-range:focus-visible) .divider span { outline:3px solid var(--accent); }
 .wipe-range { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:ew-resize; touch-action:pan-y; appearance:none; }
 .wipe-range::-webkit-slider-thumb { appearance:none; width:1px; height:1px; }
 .wipe-range::-moz-range-thumb { width:1px; height:1px; border:0; }
+.ref-inset {
+  position:absolute; right:2.5%; bottom:4.5%; width:clamp(94px,22%,184px);
+  padding:2px; background:white; border-radius:0 7px 7px 7px; cursor:zoom-in;
+  color:var(--ink); box-shadow:0 2px 9px #030a1b50,0 1px 2px #05091330;
+}
+.ref-inset span {
+  position:absolute; left:0; bottom:calc(100% - 1px); background:white; border-radius:5px 5px 0 0;
+  display:flex; align-items:center; gap:5px; padding:4px 7px 3px;
+  font-size:.65rem; line-height:1.2; letter-spacing:.06em; text-transform:uppercase;
+}
+.ref-inset b { font-weight:650; }
+.ref-inset svg { color:var(--accent); }
+.ref-inset img { width:100%; height:auto; border-radius:5px; }
+.ref-inset:hover { color:var(--accent); }
+.viewer:has(#direction:not([hidden])) .ref-inset { display:none; }
 .transport { padding:0 18px; gap:16px; min-height:50px; font-size:.83rem; }
 .transport button { min-height:42px; }
 .run { width:22px; display:grid; place-items:center; }
@@ -116,6 +131,9 @@
   .show-prompt .ref-mini { width:26px; height:15px; }
   .transport output { font-size:.69rem; }
   .monitor { border-radius:9px; }
+  .ref-inset { width:max(94px,25%); }
+  .ref-inset span { font-size:.56rem; padding:3px 5px 2px; gap:3px; }
+  .ref-inset svg { width:11px; height:11px; }
   .direction-body.has-ref { grid-template-columns:1fr; }
   .ref-card img { max-width:240px; }
   .scene-list { margin-top:16px; gap:10px; }
