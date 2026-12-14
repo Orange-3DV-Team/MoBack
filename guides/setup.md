@@ -16,7 +16,9 @@ For B and C, match the source resolution and assign each image a distinct, zero-
 
 ## ComfyUI
 
-Install [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) from the ComfyUI directory using ComfyUI’s Python environment. Version 1.0.1 or newer includes the Qwen3-VL loading fixes.
+In ComfyUI-Manager, search for `comfyui-moback`. If the only stable version is 1.0.0, select **nightly** to install the current GitHub code. Restart ComfyUI after installation.
+
+To install [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) manually, run the following commands in the ComfyUI directory with ComfyUI’s Python environment active. Use 1.0.1 or newer for the Qwen3-VL loading fixes.
 
 ```bash
 git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
