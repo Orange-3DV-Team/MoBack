@@ -16,9 +16,9 @@ For B and C, match the source resolution and assign each image a distinct, zero-
 
 ## ComfyUI
 
-In ComfyUI-Manager, search for `comfyui-moback`. If the only stable version is 1.0.0, select **nightly** to install the current GitHub code. Restart ComfyUI after installation.
+In ComfyUI-Manager, search for `comfyui-moback`. Click the version number on the card and select **1.0.1 or newer**. If the card still shows 1.0.0, choose **Latest (1.0.1)** in the menu. Click **Install** in that menu and restart ComfyUI.
 
-To install [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) manually, run the following commands in the ComfyUI directory with ComfyUI’s Python environment active. Use 1.0.1 or newer for the Qwen3-VL loading fixes.
+To install [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) manually, run the following commands in the ComfyUI directory with ComfyUI’s Python environment active.
 
 ```bash
 git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack

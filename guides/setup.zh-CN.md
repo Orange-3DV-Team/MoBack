@@ -18,9 +18,9 @@ B、C 两种模式的参考图宽高要与原片一致。为每张图指定不�
 
 ## 使用 ComfyUI
 
-在 ComfyUI-Manager 中搜索 `comfyui-moback`。如果只看到 1.0.0 稳定版，选择 **nightly** 安装 GitHub 最新版。安装后重启 ComfyUI。
+在 ComfyUI-Manager 中搜索 `comfyui-moback`，点击卡片上的版本号，选择 **1.0.1 或更高版本**。如果卡片仍显示 1.0.0，请在菜单中选择 **Latest (1.0.1)**。点击菜单内的 **Install**，安装完成后重启 ComfyUI。
 
-如需手动安装，使用 ComfyUI 的 Python 环境，在 ComfyUI 根目录安装 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。请使用 1.0.1 或更高版本，已修复 Qwen3-VL 加载问题。
+如需手动安装，使用 ComfyUI 的 Python 环境，在 ComfyUI 根目录安装 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。
 
 ```bash
 git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
