@@ -43,7 +43,7 @@ const takes = [
     "ref": "lantern-ref.jpg",
     "refEn": "Edited keyframe · Frame 01",
     "refZh": "编辑关键帧 · 第 01 帧",
-    "split": 0.51,
+    "split": 0.195,
     "source": "https://mixkit.co/free-stock-video/blonde-girl-smiling-head-on-on-the-street-4815/",
     "prompt": "Propagate the edited night canal, glowing paper lanterns, cherry blossoms, and warm twilight portrait lighting from <Picture 1> at frame 0 across the entire video. Preserve the woman, her facial features, smile, windblown hair, black shirt, and exact movement."
   }
@@ -117,8 +117,7 @@ function setupScreening() {
   let raf;
   let poster;
   let pendingFrame = 0;
-  let revealOnce = !reduced.matches;
-  let splitChanged = false;
+  let revealStart = null;
   const label = (en, zh) => state.lang === "zh" ? zh : en;
   const number = (n) => String(n).padStart(2, "0");
 
@@ -152,12 +151,14 @@ function setupScreening() {
   }
 
   function tick() {
-    if (revealOnce && video.duration > 0 && !video.seeking) {
-      // Reveal the full edit once. Any user input takes priority.
-      const t = video.currentTime / video.duration;
+    if (revealStart !== null && video.readyState >= 2 && !video.seeking) {
+      // Run once per shot, independent of dropped frames or video loops.
+      const now = performance.now();
+      if (revealStart === 0) revealStart = now;
+      const t = (now - revealStart) / 2000;
       const progress = Math.min(1, Math.max(0, (t - .1) / .33), Math.max(0, (.94 - t) / .32));
       split.value = Math.round(Number(split.max) * takes[active].split * (.5 + .5 * Math.cos(Math.PI * progress)));
-      if (t >= .94) revealOnce = false;
+      if (t >= .94) revealStart = null;
     }
     paint();
     if (!video.paused) raf = requestAnimationFrame(tick);
@@ -222,7 +223,9 @@ function setupScreening() {
       refImg.src = refSrc;
       refFull.href = refSrc;
     }
-    if (!splitChanged) split.value = Math.round(take.split * Number(split.max));
+    cancelAnimationFrame(raf);
+    revealStart = paused || reduced.matches ? null : 0;
+    split.value = Math.round(take.split * Number(split.max));
     video.pause();
     video.src = assetBase + take.id + ".mp4";
     timeline.value = pendingFrame;
@@ -260,7 +263,7 @@ function setupScreening() {
     tick();
   });
   video.addEventListener("pause", () => {
-    cancelAnimationFrame(raf);
+    if (video.paused) cancelAnimationFrame(raf);
     controls();
     paint();
   });
@@ -272,18 +275,11 @@ function setupScreening() {
   video.addEventListener("seeked", paint);
   video.addEventListener("error", () => { get(".video-error").hidden = false; });
   for (const event of ["pointerdown", "keydown", "input"]) {
-    root.addEventListener(event, () => {
-      if (revealOnce && event !== "input") {
-        split.value = Math.round(takes[active].split * Number(split.max));
-        paint();
-      }
-      revealOnce = false;
-    }, { capture: true, once: true });
+    get(".monitor").addEventListener(event, () => {
+      revealStart = null;
+    }, { capture: true });
   }
-  split.addEventListener("input", () => {
-    splitChanged = true;
-    paint();
-  });
+  split.addEventListener("input", paint);
   timeline.addEventListener("input", () => {
     if (!Number.isFinite(video.duration)) return;
     paused = true;

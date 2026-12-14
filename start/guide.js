@@ -39,8 +39,8 @@ function workflow(take) {
       "2. Load " + take.ref + " in LoadImage.\n" +
       "Setup and credits: https://orange-3dv-team.github.io/MoBack/start/"
     ];
-    graph.last_node_id = 6;
-    graph.last_link_id = 4;
+    graph.last_node_id = 7;
+    graph.last_link_id = 5;
     graph.nodes.push({
       id: 6,
       type: "LoadImage",
@@ -57,8 +57,24 @@ function workflow(take) {
       properties: { "Node name for S&R": "LoadImage" },
       widgets_values: [take.ref, "image"]
     });
-    edit.inputs[3].link = 4;
-    graph.links.push([4, 6, 0, 3, 3, "IMAGE"]);
+    // MoBack checks the reference against the original clip before the 720p edit.
+    graph.nodes.push({
+      id: 7,
+      type: "ImageScale",
+      pos: [420, 590],
+      size: [315, 140],
+      flags: {},
+      order: 4,
+      mode: 0,
+      inputs: [{ name: "image", type: "IMAGE", link: 4 }],
+      outputs: [{ name: "IMAGE", type: "IMAGE", links: [5], slot_index: 0 }],
+      properties: { "Node name for S&R": "ImageScale" },
+      widgets_values: ["lanczos", 1920, 1080, "disabled"]
+    });
+    edit.order = 5;
+    node("SaveVideo").order = 6;
+    edit.inputs[3].link = 5;
+    graph.links.push([4, 6, 0, 7, 0, "IMAGE"], [5, 7, 0, 3, 3, "IMAGE"]);
   }
   return "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(graph, null, 2));
 }

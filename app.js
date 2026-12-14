@@ -578,7 +578,6 @@ const I18N = {
     "take.error": "Unable to load the clip. Try a different scene or watch the film below.",
     "hero.title": "Project film",
     "hero.institutions": "Affiliations & contributions",
-    "cta.code": "Code",
     "overview.turbo": "Watch the 75-second showcase spanning film scenes, text prompts, background photos, edited keyframes, and side-by-side method comparisons. Use the chapters below to jump straight to any mode.",
     "hero.notes": "* Equal contribution · ‡ Project leader · † Corresponding author",
 
@@ -697,7 +696,6 @@ const I18N = {
     "take.error": "视频加载失败，请切换镜头或观看下方完整演示。",
     "hero.title": "项目宣传片",
     "hero.institutions": "作者单位与贡献",
-    "cta.code": "代码",
     "overview.turbo": "75 秒完整呈现 MoBack 在电影片段、文字引导、背景参考图、关键帧传播、方法对比与一镜多境中的综合表现。点击下方章节可直接跳转。",
     "hero.notes": "* 共同第一作者 · ‡ 项目负责人 · † 通讯作者",
 
@@ -1623,7 +1621,22 @@ function setupScrollEffects() {
    Bootstrap
    ========================================================================== */
 
+async function showGitHubStars() {
+  const badge = document.getElementById("repo-stars");
+  try {
+    const response = await fetch("https://api.github.com/repos/Orange-3DV-Team/MoBack");
+    if (!response.ok) return;
+    const { stargazers_count: count } = await response.json();
+    if (!Number.isInteger(count)) return;
+    badge.textContent = "☆ " + count.toLocaleString();
+    badge.hidden = false;
+  } catch {
+    // The repository link works even when the public API is unreachable.
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  showGitHubStars();
   const savedLang = new URLSearchParams(location.search).get("lang") || safeGet("moback_lang");
   if (savedLang === "zh" || savedLang === "en") state.lang = savedLang;
 

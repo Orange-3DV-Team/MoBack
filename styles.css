@@ -54,6 +54,8 @@ svg { display:block; flex:none; }
 .nav-btn { color:var(--secondary); min-height:40px; }
 .nav-gh-link { gap:9px; padding:7px 15px; border:1px solid var(--edge); border-radius:8px; }
 .nav-gh-link svg { width:19px; }
+#repo-stars { border-left:1px solid var(--edge); padding-left:9px; font-size:.82rem; white-space:nowrap; }
+@media(max-width:380px) { #repo-stars { display:none; } }
 .nav-progress { position:absolute; bottom:-1px; width:100%; height:1px; }
 .nav-progress span,.stage-progress-track span,.scrubber-fill { display:block; background:var(--accent); height:100%; width:0; }
 #menuToggle { display:none; }
