@@ -11,13 +11,23 @@ Use **MoBack** for the research project, **MoBack-Turbo** for the four-step mode
 ## GitHub repository settings
 
 **About**
-Replace video backgrounds and relight subjects in four diffusion steps. Guide MoBack-Turbo with text, images or edited keyframes. Python and ComfyUI.
+MoBack-Turbo replaces video backgrounds and relights subjects in 4 steps without masks. Guide it with text, images or keyframes. Python and ComfyUI.
 
 **Website**
 [MoBack project page](https://orange-3dv-team.github.io/MoBack/)
 
 **Topics**
-`video-editing` `background-replacement` `video-relighting` `video-to-video` `diffusion-models` `comfyui` `wan2-2` `qwen3-vl` `pytorch` `moback`
+`background-replacement` `comfyui` `diffusion-models` `fp8` `moback` `pytorch` `qwen3-vl` `vfx` `video-editing` `video-relighting` `video-to-video` `wan2-2`
+
+**Social previews**
+
+Use the [main repository cover](https://orange-3dv-team.github.io/MoBack/assets/brand/MoBack-GitHub.jpg) and the [ComfyUI cover](https://orange-3dv-team.github.io/MoBack/assets/brand/ComfyUI-MoBack-GitHub.jpg) in each repository’s Settings → General → Social preview. Both use the original MoBack wordmark and a synchronized before-and-after frame at 1280 × 640.
+
+## Release and attribution
+
+Link [all nine authors and contributions](https://orange-3dv-team.github.io/MoBack/#authors) in paper order. Dingbao Shao and Bojun Xiong contributed equally. The inference code, pretrained weights and ComfyUI workflows are public. The training and benchmark data have a separate review process.
+
+The [plugin README](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) documents the tested Manager installation and manual alternative. Keep the minimum version in sync across the two guides, both model hubs and the project quickstart.
 
 ## Model card bundles
 

@@ -12,6 +12,10 @@ tags:
 - wan2.2
 - comfyui
 - moback
+- video-relighting
+- fp8
+- qwen3-vl
+- video-to-video
 tasks:
 - text-to-video-synthesis
 ---
@@ -21,6 +25,8 @@ tasks:
 </p>
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
+
+<p align="center">官方权重 · <a href="https://github.com/ShaoDingBao">Dingbao Shao</a> · <a href="https://ymxbj.github.io/">Bojun Xiong</a> · <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh#authors">全部作者</a></p>
 
 <p align="center">MoBack-Turbo 只需 <strong>4 步扩散</strong>就能替换视频背景，让人物光影随场景变化，无需绘制蒙版。<br>
 <a href="https://github.com/Orange-3DV-Team/MoBack">推理代码</a>已开源，<a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files">预训练权重</a>可直接下载。</p>
@@ -55,7 +61,7 @@ tasks:
 
 ## ComfyUI 工作流
 
-1. 从 GitHub 安装 [ComfyUI-MoBack 1.0.1 或更高版本](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。首次使用建议选 FP8，下载量更小。
+1. 在 ComfyUI-Manager 中搜索 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)，选择 **1.0.1 或更高版本**。若卡片显示 1.0.0，点击版本号，选择 **Latest (1.0.1)** 后安装。首次使用建议选 FP8，下载量更小。
 2. 在[模型文件](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files)中打开 `comfyui/`，下载同一精度的 `high` 和 `low` 两个文件，以及仓库根目录的 `query_contract.json` 和 `query_ema.safetensors`。将四个文件直接放到 `ComfyUI/models/moback/MoBack-Turbo/`。这对专家已合并 Turbo LoRA。
 3. 将 Qwen 完整目录放在 `ComfyUI/models/text_encoders/`，把 VAE 放在 `ComfyUI/models/vae/`。重启 ComfyUI，拖入下方任一工作流，选择原片和模型。
 

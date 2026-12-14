@@ -4,8 +4,10 @@
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
+<p align="center">Official code · <a href="https://github.com/ShaoDingBao">Dingbao Shao</a> · <a href="https://ymxbj.github.io/">Bojun Xiong</a> · <a href="https://orange-3dv-team.github.io/MoBack/#authors">All authors</a></p>
+
 <p align="center">
-  MoBack-Turbo replaces video backgrounds and relights subjects in <strong>4 steps</strong>. Guide it with text, a photo, or edited keyframes — no masks required.
+  MoBack-Turbo replaces video backgrounds and relights subjects in <strong>4 steps</strong> without masks. The inference code is open source, and the pretrained weights are available on Hugging Face and ModelScope.
 </p>
 
 <p align="center">
@@ -62,14 +64,21 @@ Runs locally on Linux and Windows with one BF16-capable NVIDIA GPU. [GPU memory 
 
 ### ComfyUI
 
-Install [ComfyUI-MoBack 1.0.1 or newer](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) from the ComfyUI directory using ComfyUI’s Python environment.
+In ComfyUI-Manager, search for [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) and select **1.0.1 or newer**. If the card shows 1.0.0, click the version number and choose **Latest (1.0.1)** before installing.
+
+<details>
+<summary>Manual installation from GitHub</summary>
+
+Skip this step if you used Manager. Run these commands from the ComfyUI directory with its Python environment active.
 
 ```bash
 git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
 python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 ```
 
-Download a starter workflow ([Text](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_a_text_edit.json) · [Background](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_b_bg_reference.json) · [Keyframes](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_c_keyframe_propagation.json)) and follow the [ComfyUI setup guide](guides/setup.md#comfyui) to place the model weights.
+</details>
+
+Follow the [model placement guide](guides/setup.md#comfyui). Restart ComfyUI and load a workflow ([Text](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_a_text_edit.json) · [Background](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_b_bg_reference.json) · [Keyframes](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_c_keyframe_propagation.json)).
 
 ### Python & AI Agent
 

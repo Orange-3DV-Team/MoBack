@@ -14,6 +14,10 @@ tags:
   - wan2.2
   - comfyui
   - moback
+  - video-relighting
+  - fp8
+  - qwen3-vl
+  - pytorch
 ---
 
 <p align="center">
@@ -21,6 +25,8 @@ tags:
 </p>
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
+
+<p align="center">Official weights · <a href="https://github.com/ShaoDingBao">Dingbao Shao</a> · <a href="https://ymxbj.github.io/">Bojun Xiong</a> · <a href="https://orange-3dv-team.github.io/MoBack/#authors">All authors</a></p>
 
 <p align="center">MoBack-Turbo replaces video backgrounds and relights subjects in <strong>4 diffusion steps</strong> without a mask.<br>
 The <a href="https://github.com/Orange-3DV-Team/MoBack">inference code</a> is open source. Download the <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main">pretrained weights</a> here.</p>
@@ -55,7 +61,9 @@ Pick **one row**. The last column includes [Qwen3-VL](https://huggingface.co/Qwe
 
 ## ComfyUI
 
-Install [ComfyUI-MoBack 1.0.1 or newer from GitHub](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation). Choose one precision in the [checkpoint folder](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui). Scaled FP8 is the smaller download. Both formats already include the Turbo adapters.
+In ComfyUI-Manager, search for [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) and select **1.0.1 or newer**. If the card shows 1.0.0, click the version number and choose **Latest (1.0.1)** before installing.
+
+Choose one precision in the [checkpoint folder](https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main/comfyui). Scaled FP8 is the smaller download. Both formats already include the Turbo adapters.
 
 For the example workflows, place these files under `ComfyUI/models/`.
 

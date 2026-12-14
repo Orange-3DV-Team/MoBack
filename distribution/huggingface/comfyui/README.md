@@ -15,7 +15,7 @@ Download **both files from one row**. Scaled FP8 saves about 28 GB of disk space
 
 ## Load an example
 
-1. Install [ComfyUI-MoBack 1.0.1 or newer from GitHub](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation).
+1. In ComfyUI-Manager, search for [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation) and select **1.0.1 or newer**. If the card shows 1.0.0, click the version number and choose **Latest (1.0.1)** before installing.
 2. Place both expert files, [query_ema.safetensors](https://huggingface.co/ShaoDingBao/MoBack-Turbo/blob/main/query_ema.safetensors) and [query_contract.json](https://huggingface.co/ShaoDingBao/MoBack-Turbo/blob/main/query_contract.json) directly in `ComfyUI/models/moback/MoBack-Turbo/`. The example workflows use the folder loader, which looks for all four files at the same level.
 3. Put the complete [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct/tree/main) folder in `ComfyUI/models/text_encoders/` and [Wan2.1_VAE.pth](https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B/blob/main/Wan2.1_VAE.pth) in `ComfyUI/models/vae/`.
 4. Restart ComfyUI. Drag in an [example workflow](https://github.com/ShaoDingBao/ComfyUI-MoBack#example-workflows), select your source clip and enter a prompt.

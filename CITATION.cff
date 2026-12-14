@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: If you use MoBack, please cite the MoBack paper.
+type: software
+title: MoBack
+authors:
+- name: Orange-3DV-Team
+repository-code: https://github.com/Orange-3DV-Team/MoBack
+url: https://orange-3dv-team.github.io/MoBack/
+license: Apache-2.0
+keywords:
+- video editing
+- video background replacement
+- video relighting
+- ComfyUI
+- MoBack-Turbo
+preferred-citation:
+  type: article
+  title: 'MoBack: End-to-End Video Background Replacement with Versatile Guidance'
+  authors:
+  - given-names: Dingbao
+    family-names: Shao
+  - given-names: Bojun
+    family-names: Xiong
+  - given-names: Shuai
+    family-names: Huang
+  - given-names: Jiawei
+    family-names: Lu
+  - given-names: Jun
+    family-names: Liang
+  - given-names: Ying
+    family-names: Tai
+  - given-names: Yunlong
+    family-names: Feng
+  - given-names: Zili
+    family-names: Yi
+  - given-names: Jing
+    family-names: Li
+  journal: arXiv preprint arXiv:2612.03507
+  year: 2026
+  url: https://arxiv.org/abs/2612.03507

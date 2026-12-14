@@ -2,7 +2,9 @@
 
 **[中文上手指南](https://orange-3dv-team.github.io/MoBack/start/?mode=comfy&hub=ms&lang=zh)** · [官方节点](https://github.com/ShaoDingBao/ComfyUI-MoBack) · [A / B / C 工作流](https://github.com/ShaoDingBao/ComfyUI-MoBack/tree/main/example_workflows) · [魔搭模型卡](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo)
 
-从 GitHub 安装 [ComfyUI-MoBack 1.0.1 或更高版本](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。选定一种精度后，同时下载高噪声和低噪声两个专家。前者负责第 1、2 步，后者负责第 3、4 步。
+在 ComfyUI-Manager 中搜索 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)，选择 **1.0.1 或更高版本**。若卡片显示 1.0.0，点击版本号，选择 **Latest (1.0.1)** 后安装。
+
+选定一种精度后，同时下载高噪声和低噪声两个专家。前者负责第 1、2 步，后者负责第 3、4 步。
 
 | 精度 | 本目录中的文件 | 两个专家合计 |
 | --- | --- | ---: |

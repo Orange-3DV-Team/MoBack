@@ -4,8 +4,10 @@
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
+<p align="center">官方代码 · <a href="https://github.com/ShaoDingBao">Dingbao Shao</a> · <a href="https://ymxbj.github.io/">Bojun Xiong</a> · <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh#authors">全部作者</a></p>
+
 <p align="center">
-  MoBack-Turbo 只需 <strong>4 步</strong>即可完成视频换景与主体重打光。输入文字、背景图或编辑过的关键帧即可，无需手绘蒙版。
+  MoBack-Turbo 只需 <strong>4 步</strong>即可完成视频换景与主体重打光。无需手绘蒙版。推理代码已开源，预训练权重可直接下载。
 </p>
 
 <p align="center">
@@ -58,14 +60,21 @@ MoBack 将视觉语言模型与视频扩散主干统一到同一框架中，让�
 
 ### ComfyUI
 
-使用 ComfyUI 的 Python 环境，在 ComfyUI 根目录安装 [ComfyUI-MoBack 1.0.1 或更高版本](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)。
+在 ComfyUI-Manager 中搜索 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack#installation)，选择 **1.0.1 或更高版本**。若卡片显示 1.0.0，点击版本号，选择 **Latest (1.0.1)** 后安装。
+
+<details>
+<summary>从 GitHub 手动安装</summary>
+
+使用 ComfyUI 的 Python 环境，在 ComfyUI 根目录执行以下命令。已通过 Manager 安装的用户可以跳过。
 
 ```bash
 git clone https://github.com/ShaoDingBao/ComfyUI-MoBack.git custom_nodes/ComfyUI-MoBack
 python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 ```
 
-下载开箱即用的工作流（[文字引导](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_a_text_edit.json) · [背景参考](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_b_bg_reference.json) · [关键帧传播](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_c_keyframe_propagation.json)），并按 [ComfyUI 安装指南](guides/setup.zh-CN.md#comfyui)放置模型权重。
+</details>
+
+权重放置见 [ComfyUI 指南](guides/setup.zh-CN.md#comfyui)。重启 ComfyUI 后加载工作流（[文字引导](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_a_text_edit.json) · [背景参考](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_b_bg_reference.json) · [关键帧传播](https://github.com/ShaoDingBao/ComfyUI-MoBack/blob/main/example_workflows/task_c_keyframe_propagation.json)）。
 
 <a id="python"></a>
 <a id="demo"></a>
