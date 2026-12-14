@@ -22,7 +22,8 @@ tags:
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
-<p align="center">MoBack-Turbo replaces backgrounds and relights subjects in <strong>4 diffusion steps</strong> without a mask.</p>
+<p align="center">MoBack-Turbo replaces video backgrounds and relights subjects in <strong>4 diffusion steps</strong> without a mask.<br>
+The <a href="https://github.com/Orange-3DV-Team/MoBack">inference code</a> is open source. Download the <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo/tree/main">pretrained weights</a> here.</p>
 
 <p align="center">
   <strong><a href="https://orange-3dv-team.github.io/MoBack/">Interactive demo</a></strong> ·
@@ -38,7 +39,7 @@ tags:
 </p>
 
 <p align="center">
-  Four shots, each guided by text alone. <a href="https://github.com/Orange-3DV-Team/MoBack/blob/main/examples/screening.md">Recreate them with the source clips, prompts and seeds.</a>
+  Four shots guided by text, a background image or an edited keyframe. <a href="https://github.com/Orange-3DV-Team/MoBack/blob/main/examples/jobs.jsonl">See all three job templates.</a>
 </p>
 
 ## Choose a download

@@ -22,7 +22,8 @@ tasks:
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
-<p align="center">MoBack-Turbo 只需 <strong>4 步扩散</strong>就能替换视频背景，让人物光影随场景变化，无需绘制蒙版。</p>
+<p align="center">MoBack-Turbo 只需 <strong>4 步扩散</strong>就能替换视频背景，让人物光影随场景变化，无需绘制蒙版。<br>
+<a href="https://github.com/Orange-3DV-Team/MoBack">推理代码</a>已开源，<a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo/files">预训练权重</a>可直接下载。</p>
 
 <p align="center">
   <strong><a href="https://orange-3dv-team.github.io/MoBack/?lang=zh">互动对比</a></strong> ·
@@ -38,7 +39,7 @@ tasks:
 </p>
 
 <p align="center">
-  仅用文字引导。<a href="https://github.com/Orange-3DV-Team/MoBack/blob/main/examples/screening.md">查看原片、提示词和随机种子</a>
+  四个镜头展示文字、背景图和编辑过的关键帧三种引导方式。<a href="https://github.com/Orange-3DV-Team/MoBack/blob/main/examples/jobs.jsonl">查看三种任务模板</a>
 </p>
 
 ## 按用途选一组权重
