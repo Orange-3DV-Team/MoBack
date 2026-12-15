@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="24" viewBox="0 0 138 24" role="img" aria-label="ModelScope Models">
+  <title>ModelScope Models</title>
+  <clipPath id="badge"><rect width="138" height="24" rx="5"/></clipPath>
+  <g clip-path="url(#badge)">
+    <rect width="138" height="24" fill="#303B4F"/>
+    <rect x="90" width="48" height="24" fill="#2061CF"/>
+  </g>
+  <g transform="translate(5 4) scale(.66667)" fill="#fff" fill-rule="evenodd">
+    <path d="M2.667 5.3H8v2.667H5.333v2.666H2.667V8.467H.5v2.166h2.167V13.3H0V7.967h2.667V5.3zM2.667 13.3h2.666v2.667H8v2.666H2.667V13.3zM8 10.633h2.667V13.3H8v-2.667zM13.333 13.3v2.667h-2.666V13.3h2.666zM13.333 13.3v-2.667H16V13.3h-2.667z"/><path clip-rule="evenodd" d="M21.333 13.3v-2.667h-2.666V7.967H16V5.3h5.333v2.667H24V13.3h-2.667zm0-2.667H23.5V8.467h-2.167v2.166z"/><path d="M21.333 13.3v5.333H16v-2.666h2.667V13.3h2.666z"/>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif" font-weight="bold" font-size="11.5" text-anchor="middle" fill="#fff">
+    <text x="56" y="16" textLength="61" lengthAdjust="spacingAndGlyphs">ModelScope</text>
+    <text x="114" y="16" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#fff">Models</text>
+  </g>
+</svg>

@@ -5,16 +5,19 @@
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
 <p align="center">
-  MoBack-Turbo 只需 <strong>4 步</strong>即可完成视频换景与主体重打光。无需手绘蒙版。推理代码已开源，预训练权重可直接下载。
+  <a href="https://arxiv.org/abs/2612.03507"><img src="assets/badges/arxiv.svg" alt="arXiv 2612.03507"></a>
+  <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo"><img src="assets/badges/huggingface.svg" alt="Hugging Face Models"></a>
+  <a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo"><img src="assets/badges/modelscope.svg" alt="ModelScope Models"></a>
+  <a href="https://github.com/ShaoDingBao/ComfyUI-MoBack"><img src="assets/badges/comfyui.svg" alt="ComfyUI v1.0.1"></a>
+</p>
+
+<p align="center">
+  MoBack-Turbo 无需手绘蒙版，只需 <strong>4 步</strong>即可完成视频换景与主体重打光。
 </p>
 
 <p align="center">
   <strong><a href="https://orange-3dv-team.github.io/MoBack/?lang=zh">互动对比</a></strong> ·
   <a href="#quickstart">快速上手</a> ·
-  <a href="https://github.com/ShaoDingBao/ComfyUI-MoBack">ComfyUI</a> ·
-  <a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo">ModelScope</a> ·
-  <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo">Hugging&nbsp;Face</a> ·
-  <a href="https://arxiv.org/abs/2612.03507">论文</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -49,6 +52,8 @@ MoBack 将视觉语言模型与视频扩散主干统一到同一框架中，让�
 <a id="quickstart"></a>
 
 ## 开始使用
+
+推理代码已开源，预训练权重可在 ModelScope 和 Hugging Face 下载。
 
 支持 Linux 和 Windows，需要一张支持 BF16 的 NVIDIA 显卡。[查看显存配置](guides/setup.md#lower-gpu-memory-use)
 

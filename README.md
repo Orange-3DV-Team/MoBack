@@ -5,16 +5,19 @@
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
 <p align="center">
-  MoBack-Turbo replaces video backgrounds and relights subjects in <strong>4 steps</strong> without masks. The inference code is open source, and the pretrained weights are available on Hugging Face and ModelScope.
+  <a href="https://arxiv.org/abs/2612.03507"><img src="assets/badges/arxiv.svg" alt="arXiv 2612.03507"></a>
+  <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo"><img src="assets/badges/huggingface.svg" alt="Hugging Face Models"></a>
+  <a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo"><img src="assets/badges/modelscope.svg" alt="ModelScope Models"></a>
+  <a href="https://github.com/ShaoDingBao/ComfyUI-MoBack"><img src="assets/badges/comfyui.svg" alt="ComfyUI v1.0.1"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://orange-3dv-team.github.io/MoBack/">Demo</a></strong> ·
+  MoBack-Turbo replaces video backgrounds and relights subjects in <strong>4 steps</strong> without masks.
+</p>
+
+<p align="center">
+  <strong><a href="https://orange-3dv-team.github.io/MoBack/">Interactive Demo</a></strong> ·
   <a href="#get-started">Quickstart</a> ·
-  <a href="https://github.com/ShaoDingBao/ComfyUI-MoBack">ComfyUI</a> ·
-  <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo">Hugging&nbsp;Face</a> ·
-  <a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo">ModelScope</a> ·
-  <a href="https://arxiv.org/abs/2612.03507">Paper</a> ·
   <a href="README.zh-CN.md">中文</a>
 </p>
 
@@ -53,6 +56,8 @@ MoBack pairs a vision-language model with a video diffusion backbone so one unif
 <a id="inference"></a>
 
 ## Get started
+
+The inference code is open source, and the pretrained weights are available on Hugging Face and ModelScope.
 
 Runs locally on Linux and Windows with one BF16-capable NVIDIA GPU. [GPU memory settings](guides/setup.md#lower-gpu-memory-use)
 
