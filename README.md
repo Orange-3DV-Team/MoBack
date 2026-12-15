@@ -4,8 +4,6 @@
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
-<p align="center">Official code · <a href="https://github.com/ShaoDingBao">Dingbao Shao</a> · <a href="https://ymxbj.github.io/">Bojun Xiong</a> · <a href="https://orange-3dv-team.github.io/MoBack/#authors">All authors</a></p>
-
 <p align="center">
   MoBack-Turbo replaces video backgrounds and relights subjects in <strong>4 steps</strong> without masks. The inference code is open source, and the pretrained weights are available on Hugging Face and ModelScope.
 </p>

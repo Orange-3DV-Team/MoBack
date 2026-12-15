@@ -4,8 +4,6 @@
 
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
-<p align="center">官方代码 · <a href="https://github.com/ShaoDingBao">Dingbao Shao</a> · <a href="https://ymxbj.github.io/">Bojun Xiong</a> · <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh#authors">全部作者</a></p>
-
 <p align="center">
   MoBack-Turbo 只需 <strong>4 步</strong>即可完成视频换景与主体重打光。无需手绘蒙版。推理代码已开源，预训练权重可直接下载。
 </p>
