@@ -22,10 +22,6 @@
   <a href="https://orange-3dv-team.github.io/MoBack/"><img src="assets/moback-preview.webp" alt="Four synchronized before-and-after edits with MoBack-Turbo" width="100%"></a>
 </p>
 
-<p align="center">
-  Text, background photo, and edited keyframe guidance — all in 4 steps. <a href="https://orange-3dv-team.github.io/MoBack/">Compare interactively →</a> · <a href="examples/screening.md">Reproduce these shots</a>
-</p>
-
 ## News
 
 - **2026-12-10** — Added Windows support and the [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) plugin, with ready-to-use workflows and checkpoints on [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) & [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo).
@@ -82,6 +78,7 @@ Follow the [model placement guide](guides/setup.md#comfyui). Restart ComfyUI and
 
 - **Step-by-Step Guide** — Follow the [Python setup guide](guides/setup.md#setup--weights) for installation and weight downloads.
 - **First example** — [Run the bundled dancer clip](guides/setup.md#inference) after installing the model.
+- **Demo shots** — [Reproduce the four shots shown above](examples/screening.md).
 - **AI Coding Agent** — Point your coding agent to [`AGENTS.md`](AGENTS.md) to inspect your environment, download weights, and render the sample clip automatically.
 
 ## Citation

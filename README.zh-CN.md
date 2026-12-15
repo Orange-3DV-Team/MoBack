@@ -22,10 +22,6 @@
   <a href="https://orange-3dv-team.github.io/MoBack/?lang=zh"><img src="assets/moback-preview.webp" alt="四组 MoBack-Turbo 原片与换景结果同步对照，点击进入项目页逐帧查看" width="100%"></a>
 </p>
 
-<p align="center">
-  覆盖文字、背景参考图与编辑关键帧三种引导，均只需 4 步完成。<a href="https://orange-3dv-team.github.io/MoBack/?lang=zh">前往项目页滑动对比 →</a> · <a href="examples/screening.md">复现这些镜头</a>
-</p>
-
 ## 最新动态
 
 - **2026-12-10** — 新增 Windows 支持并发布 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) 插件，同步上线开箱即用的工作流与 [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo) / [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) 权重。
@@ -81,6 +77,7 @@ python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 
 - **分步部署指南** — 查看 [Python 安装指南](guides/setup.zh-CN.md#python)，配置环境并下载权重。
 - **运行示例** — 环境和权重准备好后，[用内置舞者视频试做一次换景](guides/setup.zh-CN.md#demo)。
+- **演示案例** — [复现开头动图中的四个镜头](examples/screening.md)。
 - **AI 编程助手自动配置** — 将 [`AGENTS.md`](AGENTS.md) 交给编程助手，自动检测硬件与下载源、下载所需权重并跑通示例。
 
 ## 论文引用
