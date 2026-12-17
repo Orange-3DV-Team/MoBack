@@ -5,6 +5,7 @@
 <h3 align="center">MoBack: End-to-End Video Background Replacement with Versatile Guidance</h3>
 
 <p align="center">
+  <a href="https://orange-3dv-team.github.io/MoBack/"><img src="assets/badges/project.svg" alt="Project Page"></a>
   <a href="https://arxiv.org/abs/2612.03507"><img src="assets/badges/arxiv.svg" alt="arXiv 2612.03507"></a>
   <a href="https://huggingface.co/ShaoDingBao/MoBack-Turbo"><img src="assets/badges/huggingface.svg" alt="Hugging Face Models"></a>
   <a href="https://www.modelscope.cn/models/lalaalla/MoBack-Turbo"><img src="assets/badges/modelscope.svg" alt="ModelScope Models"></a>
