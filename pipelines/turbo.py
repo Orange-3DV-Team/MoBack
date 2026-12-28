@@ -22,7 +22,7 @@ from video_io.video import write_video
 from .sampler import LightX2VFourStep
 
 
-def validate(job):
+def validate(job, *, long_video=False):
     if not isinstance(job["id"], str) or not job["id"] or Path(job["id"]).name != job["id"]:
         raise ValueError("id must be a nonempty filename")
     if job["task"] not in ("A", "B", "C") or not isinstance(job["prompt"], str):
@@ -35,7 +35,11 @@ def validate(job):
     if job.get("resolution_mode", "original") not in ("original", "max_side", "fixed"):
         raise ValueError("resolution_mode must be original, max_side or fixed")
     frames = job.get("num_frames", 49)
-    if frames < 1 or (frames - 1) % 4 or job.get("frame_stride", 1) < 1:
+    if long_video:
+        from .long_video import validate_long_job
+
+        validate_long_job(job)
+    elif frames < 1 or (frames - 1) % 4 or job.get("frame_stride", 1) < 1:
         raise ValueError("num_frames must be 4k+1 and frame_stride must be positive")
     if job.get("resolution_mode") == "max_side" and not job.get("resolution_max_side"):
         raise ValueError("max_side mode requires resolution_max_side")
@@ -66,7 +70,12 @@ def _prepare_job_media(job, vae, alignment, device):
     options = _job_options(job)
     source, refs, anchors, _, _, fps, size, native_size, padding = load_inputs(options, alignment)
     pixels = source.permute(0, 2, 1, 3, 4)
-    fps = fps / options.frame_stride
+    state = _encode_media(job, vae, device, pixels, refs, anchors, fps / options.frame_stride)
+    state.update(size=size, native=native_size, padding=padding)
+    return state
+
+
+def _encode_media(job, vae, device, pixels, refs, anchors, fps):
     seed = job.get("seed", 42)
     with torch.random.fork_rng(devices=[device]):
         torch.manual_seed(seed)
@@ -77,52 +86,40 @@ def _prepare_job_media(job, vae, alignment, device):
     mapped = [pixel_frame_to_vae_anchor(i) for i in anchors]
     anchor_tensor = torch.tensor([anchors], dtype=torch.long)
     kinds = torch.full_like(anchor_tensor, 0 if job["task"] == "B" else 1)
-    visual = dict(
-        source_latents=clean.cpu(),
-        reference_latents=reference.cpu(),
-        reference_kind_ids=kinds,
-        anchor_latent_indices=torch.tensor([[i[0] for i in mapped]], dtype=torch.long),
-        anchor_subframe_ids=torch.tensor([[i[1] for i in mapped]], dtype=torch.long),
-    )
+    visual = {
+        "source_latents": clean.cpu(),
+        "reference_latents": reference.cpu(),
+        "reference_kind_ids": kinds,
+        "anchor_latent_indices": torch.tensor([[i[0] for i in mapped]], dtype=torch.long),
+        "anchor_subframe_ids": torch.tensor([[i[1] for i in mapped]], dtype=torch.long),
+    }
     noise = torch.randn(
         clean.shape,
         device=device,
         dtype=torch.float32,
         generator=torch.Generator(device=device).manual_seed(seed),
     ).cpu()
-    return dict(
-        job=job,
-        pixels=pixels,
-        refs=refs,
-        anchor_tensor=anchor_tensor,
-        kinds=kinds,
-        visual=visual,
-        latent=noise,
-        fps=fps,
-        size=size,
-        native=native_size,
-        padding=padding,
-    )
+    return {
+        "job": job,
+        "pixels": pixels,
+        "refs": refs,
+        "anchor_tensor": anchor_tensor,
+        "kinds": kinds,
+        "visual": visual,
+        "latent": noise,
+        "fps": fps,
+    }
 
 
 def encode(job, args, device):
     vae = load_vae(args, device)
-    high_path, low_path, _, _ = resolve_turbo_experts(args.model, getattr(args, "lora", None))
+    _, low_path, _, _ = resolve_turbo_experts(args.model, getattr(args, "lora", None))
     config = read_expert_config(low_path)
     alignment = compute_pixel_alignment(vae.config.spatial_compression_ratio, config["patch_size"])
     state = _prepare_job_media(job, vae, alignment, device)
     del vae
     query = load_query(args, device)
-    context = query(
-        [job["prompt"]],
-        task="video",
-        source_videos=state["pixels"],
-        video_fps=[state["fps"]],
-        reference_images=state["refs"],
-        anchor_pixel_indices=state["anchor_tensor"],
-        reference_kind_ids=state["kinds"],
-        drop_reference_images=False,
-    )[0].bfloat16()
+    context = _condition(query, state)
     visual = {k: v.to(device) for k, v in state["visual"].items()}
     return (
         state["latent"].to(device),
@@ -133,6 +130,68 @@ def encode(job, args, device):
         state["native"],
         state["padding"],
     )
+
+
+def _condition(query, state, *, forecast=False):
+    """Read current motion without the still keyframes, or encode full Task C context."""
+    job = state["job"]
+    refs, anchors, kinds = state["refs"], state["anchor_tensor"], state["kinds"]
+    if forecast:
+        refs, anchors, kinds = refs[:, :0], anchors[:, :0], kinds[:, :0]
+    return query(
+        [job["forecast"] if forecast else job["prompt"]],
+        task="video",
+        source_videos=state["pixels"],
+        video_fps=[state["fps"]],
+        reference_images=refs,
+        anchor_pixel_indices=anchors,
+        reference_kind_ids=kinds,
+        drop_reference_images=False,
+    )[0].bfloat16()
+
+
+def _sample(model, state, scheduler, steps, device):
+    latent = state["latent"].to(device)
+    context = state["context"].to(device)
+    visual = {k: v.to(device) for k, v in state["visual"].items()}
+    shared = state.get("shared")
+    for index in steps:
+        t = scheduler.timesteps[index]
+        if shared is not None:
+            # Follow the same noising path through both experts. Only complete
+            # shared groups are constrained, leaving the new motion free.
+            sigma = scheduler.sigmas[index].item()
+            latent = latent.clone()
+            clean, noise = shared
+            latent[:, :, 1 : 1 + clean.size(2)] = (1 - sigma) * clean + sigma * noise
+        # Only the text/video context switches. The DiT keeps the visual
+        # references and aligned source latents at every noise level.
+        conditioning = state.get("motion_context", context) if index < 2 else context
+        velocity = model(latent.bfloat16(), t.expand(1), [conditioning], **visual).float()
+        if "motion" in state and index < 3:
+            from .background import guide_motion
+            from .long_video import OVERLAP
+
+            velocity = guide_motion(
+                latent,
+                velocity,
+                scheduler.sigmas[index].item(),
+                state["motion"],
+                OVERLAP,
+            )
+        latent = scheduler.step(velocity, t, latent)[0]
+        if not torch.isfinite(latent).all():
+            raise FloatingPointError(f"Nonfinite latents at step {index + 1}")
+    return latent
+
+
+def _decode(vae, latent, frames, size, device):
+    latent = latent.to(device)
+    video = vae.decode(latent.bfloat16()).sample[0].permute(1, 0, 2, 3).float()
+    del latent
+    if video.shape != (frames, 3, *size) or not torch.isfinite(video).all():
+        raise RuntimeError("Invalid decoded video")
+    return video
 
 
 @torch.inference_mode()
@@ -168,6 +227,13 @@ def run(args, jobs):
     config = read_expert_config(low_path)
     offload_dit = getattr(args, "offload_dit", False) or getattr(args, "low_vram", False)
 
+    expert_specs = (
+        ("high", (0, 1), high_path, high_lora),
+        ("low", (2, 3), low_path, low_lora),
+    )
+    if getattr(args, "long_video", False):
+        return _run_long(args, jobs, device, config, expert_specs, offload_dit)
+
     # Stage-grouped execution loads each heavy component (VAE, Qwen3-VL, High/Low 14B DiT)
     # once across the entire manifest and retains the small VAE (~250 MB) in CPU RAM
     # between encode and decode instead of reading it from disk twice per job.
@@ -188,21 +254,7 @@ def run(args, jobs):
         # Phase 2: Qwen3-VL query conditioning for all jobs
         query = load_query(args, device)
         for state in states:
-            job = state["job"]
-            state["context"] = (
-                query(
-                    [job["prompt"]],
-                    task="video",
-                    source_videos=state["pixels"],
-                    video_fps=[state["fps"]],
-                    reference_images=state["refs"],
-                    anchor_pixel_indices=state["anchor_tensor"],
-                    reference_kind_ids=state["kinds"],
-                    drop_reference_images=False,
-                )[0]
-                .bfloat16()
-                .cpu()
-            )
+            state["context"] = _condition(query, state).cpu()
             # Pixel inputs are no longer needed after VAE + Qwen encoding.
             del state["pixels"], state["refs"], state["anchor_tensor"], state["kinds"]
         del query
@@ -211,10 +263,6 @@ def run(args, jobs):
 
         # Phase 3 & 4: High-noise and low-noise DiT experts (loaded once per phase)
         schedulers = [LightX2VFourStep(device, shift=5) for _ in states]
-        expert_specs = (
-            ("high", (0, 1), high_path, high_lora),
-            ("low", (2, 3), low_path, low_lora),
-        )
         for branch, steps, expert_path, expert_lora in expert_specs:
             print(f"Sampling with the {branch}-noise expert", flush=True)
             gc.collect()
@@ -226,17 +274,7 @@ def run(args, jobs):
                 offload=offload_dit,
             )
             for state, scheduler in zip(states, schedulers):
-                latent = state["latent"].to(device)
-                context = state["context"].to(device)
-                visual = {k: v.to(device) for k, v in state["visual"].items()}
-                for index in steps:
-                    t = scheduler.timesteps[index]
-                    velocity = model(latent.bfloat16(), t.expand(1), [context], **visual).float()
-                    latent = scheduler.step(velocity, t, latent)[0]
-                    if not torch.isfinite(latent).all():
-                        raise FloatingPointError(f"Nonfinite latents at step {index + 1}")
-                state["latent"] = latent.cpu()
-                del latent, context, visual, velocity
+                state["latent"] = _sample(model, state, scheduler, steps, device).cpu()
             del model
         for state in states:
             del state["visual"], state["context"]
@@ -249,14 +287,7 @@ def run(args, jobs):
             vae.model.enable_channels_last_3d()
         for state in states:
             job = state["job"]
-            latent = state["latent"].to(device)
-            video = vae.decode(latent.bfloat16()).sample[0].permute(1, 0, 2, 3).float()
-            del latent
-            if (
-                video.shape != (job.get("num_frames", 49), 3, *state["size"])
-                or not torch.isfinite(video).all()
-            ):
-                raise RuntimeError("Invalid decoded video")
+            video = _decode(vae, state["latent"], job.get("num_frames", 49), state["size"], device)
             if state["padding"]:
                 left, _, top, _ = state["padding"]
                 native = state["native"]
@@ -269,3 +300,65 @@ def run(args, jobs):
         del vae
         gc.collect()
         torch.cuda.empty_cache()
+
+
+def _run_long(args, jobs, device, config, expert_specs, offload_dit):
+    from .long_video import WindowCache, edit_shot
+
+    cache = None
+    if getattr(args, "window_cache", None):
+        cache = WindowCache(
+            args.window_cache, [args.model, getattr(args, "lora", None), args.qwen, args.vae]
+        )
+    # Each window depends on the previous decode. Keep both experts available across
+    # windows, using the same CPU block streaming as short jobs when requested.
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        vae = load_vae(args, device)
+        alignment = compute_pixel_alignment(
+            vae.config.spatial_compression_ratio, config["patch_size"]
+        )
+        query = load_query(args, device)
+        experts = [
+            (load_expert(path, lora, device, offload=offload_dit), steps)
+            for _, steps, path, lora in expert_specs
+        ]
+
+        def decode(latent, size):
+            count = 1 + 4 * (latent.shape[2] - 1)
+            return _decode(vae, latent, count, size, device).clamp_(-1, 1).cpu()
+
+        def render(job, frames, refs, anchors, fps, *, motion=None, shared=None, return_latent=False):
+            size = tuple(frames.shape[-2:])
+
+            def denoise():
+                state = _encode_media(job, vae, device, frames[None], refs[None], anchors, fps)
+                if shared is not None:
+                    noise = state["latent"][:, :, 1 : 1 + shared.size(2)]
+                    state["shared"] = (shared.to(device), noise.to(device))
+                if motion is not None:
+                    state["motion_context"] = _condition(query, state, forecast=True).to(device)
+                    state["motion"] = motion.to(device)
+                state["context"] = _condition(query, state)
+                scheduler = LightX2VFourStep(device, shift=5)
+                for model, steps in experts:
+                    state["latent"] = _sample(model, state, scheduler, steps, device)
+                return state["latent"]
+
+            if cache is None:
+                latent = denoise()
+            else:
+                latent = cache.get_or_compute(
+                    job, frames, refs, anchors, fps, denoise, motion=motion, shared=shared
+                )
+            video = decode(latent, size)
+            return (video, latent.cpu()) if return_latent else video
+
+        for job in jobs:
+            torch.cuda.reset_peak_memory_stats(device)
+            output = args.output / (job["id"] + ".mp4")
+            edit_shot(
+                job, _job_options(job), output,
+                alignment, render, decode=decode, device=device,
+            )
+            print(f"Saved {output}", flush=True)
+            print(f"Peak VRAM: {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB", flush=True)

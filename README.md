@@ -28,6 +28,7 @@
 
 ## News
 
+- **2026-12-28** — Added [experimental long-shot background replacement](#long-video) to the Python CLI.
 - **2026-12-10** — Added Windows support and the [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) plugin, with ready-to-use workflows and checkpoints on [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) & [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo).
 - **2026-12-02** — Published the technical report: [MoBack: End-to-End Video Background Replacement with Versatile Guidance](https://arxiv.org/abs/2612.03507).
 - **2026-12-01** — Open-sourced 4-step **MoBack-Turbo**, [interactive demos](https://orange-3dv-team.github.io/MoBack/), the [Stage-1 text-to-video conditioner](guides/setup.md#stage1), and [AI coding agent setup](AGENTS.md).
@@ -86,6 +87,31 @@ Follow the [model placement guide](guides/setup.md#comfyui). Restart ComfyUI and
 - **First example** — [Run the bundled dancer clip](guides/setup.md#inference) after installing the model.
 - **Demo shots** — [Reproduce the four shots shown above](examples/screening.md).
 - **AI Coding Agent** — Point your coding agent to [`AGENTS.md`](AGENTS.md) to inspect your environment, download weights, and render the sample clip automatically.
+
+<a id="long-video"></a>
+
+### Long-shot background replacement (experimental)
+
+Add `--long-video` to `infer.py` to edit a continuous shot with the existing MoBack-Turbo weights. Start with text, a background photo or edited keyframes. MoBack uses Task C to carry the edit across 49-frame windows with 9 frames of overlap.
+
+Save this line as `shot.jsonl` and replace `shot.mp4` with your video path. Omit `num_frames` to process the whole shot or set it to the total number of sampled frames you want.
+
+```jsonl
+{"id":"garden","task":"A","source_video":"shot.mp4","prompt":"Replace the background with a sunlit garden. Preserve the person's movements.","resolution_mode":"max_side","resolution_max_side":640}
+```
+
+```bash
+PYTORCH_ALLOC_CONF=expandable_segments:True python infer.py --long-video \
+  --model weights/MoBack-Turbo --lora weights/MoBack-Turbo/adapters \
+  --qwen weights/Qwen3-VL-8B-Instruct --vae weights/Wan2.1_VAE.pth \
+  --manifest shot.jsonl --output results/long --low-vram --offload-vae-cache
+```
+
+**Current limitations**
+
+- Use one constant-frame-rate shot per job. Split at cuts. For Tasks B/C, anchor all references within the first 49 sampled frames.
+- Long shots keep both diffusion experts loaded and may need more system RAM. The output is a silent MP4. Choose a directory that supports hard links.
+- Fast motion, camera moves and changing backgrounds can cause ghosting, soft edges, motion reversals or visible joins. Review the full shot before use.
 
 ## Citation
 

@@ -16,6 +16,20 @@ DEFAULT_SYSTEM_PROMPT = (
 )
 
 
+MEDIA_TAG = re.compile(r"<(Video|Picture)\s+(\d+)>", re.IGNORECASE)
+
+
+def validate_media_tags(instruction: str, picture_count: int) -> None:
+    """Validate user bindings before any media are dropped for conditioning."""
+    for modality, raw_index in MEDIA_TAG.findall(instruction):
+        index = int(raw_index)
+        count = 1 if modality.lower() == "video" else picture_count
+        if not 1 <= index <= count:
+            raise ValueError(
+                f"Prompt references <{modality} {index}> but only {count} {modality.lower()} input(s) exist"
+            )
+
+
 class QwenMultimodalInputProtocol:
     """Prepare native media, numbered references and the exact chat prefix."""
 
@@ -115,15 +129,7 @@ class QwenMultimodalInputProtocol:
         # Stage 1 keeps its source-only protocol. In Stage 2 even an empty list
         # gives Task A the same named <Video 1> block as Tasks B/C.
         if reference_bindings is not None:
-            for modality, raw_index in re.findall(
-                r"<(Video|Picture)\s+(\d+)>", instruction, re.IGNORECASE
-            ):
-                index = int(raw_index)
-                count = 1 if modality.lower() == "video" else len(reference_bindings)
-                if not 1 <= index <= count:
-                    raise ValueError(
-                        f"Prompt references <{modality} {index}> but only {count} {modality.lower()} input(s) exist"
-                    )
+            validate_media_tags(instruction, len(reference_bindings))
             if source_is_image:
                 # Keep reference Picture indices unchanged; name the source
                 # separately so source/background cannot swap roles.

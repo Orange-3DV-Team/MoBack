@@ -28,6 +28,7 @@
 
 ## 最新动态
 
+- **2026-12-28** — Python 命令行新增[长镜头换景（实验性）](#long-video)。
 - **2026-12-10** — 新增 Windows 支持并发布 [ComfyUI-MoBack](https://github.com/ShaoDingBao/ComfyUI-MoBack) 插件，同步上线开箱即用的工作流与 [ModelScope](https://www.modelscope.cn/models/lalaalla/MoBack-Turbo) / [Hugging Face](https://huggingface.co/ShaoDingBao/MoBack-Turbo) 权重。
 - **2026-12-02** — 发布技术报告：[MoBack: End-to-End Video Background Replacement with Versatile Guidance](https://arxiv.org/abs/2612.03507)。
 - **2026-12-01** — 开源 4 步模型 **MoBack-Turbo**、[互动项目页](https://orange-3dv-team.github.io/MoBack/?lang=zh)、[Stage-1 文生视频条件器](guides/setup.md#stage1)与 [AI 编程助手自动配置](AGENTS.md)。
@@ -85,6 +86,31 @@ python -m pip install -r custom_nodes/ComfyUI-MoBack/requirements.txt
 - **运行示例** — 环境和权重准备好后，[用内置舞者视频试做一次换景](guides/setup.zh-CN.md#demo)。
 - **演示案例** — [复现开头动图中的四个镜头](examples/screening.md)。
 - **AI 编程助手自动配置** — 将 [`AGENTS.md`](AGENTS.md) 交给编程助手，自动检测硬件与下载源、下载所需权重并跑通示例。
+
+<a id="long-video"></a>
+
+### 长镜头换景（实验性）
+
+在 `infer.py` 命令中加上 `--long-video`，即可使用现有 MoBack-Turbo 权重处理连续长镜头。首段可用文字、背景图或编辑关键帧引导，后续由 Task C 自动续接。每段 49 帧，相邻两段重叠 9 帧。
+
+将下面一行保存为 `shot.jsonl`，把 `shot.mp4` 换成原片路径。省略 `num_frames` 会处理到片尾，也可以用它指定整段视频的采样总帧数。
+
+```jsonl
+{"id":"garden","task":"A","source_video":"shot.mp4","prompt":"Replace the background with a sunlit garden. Preserve the person's movements.","resolution_mode":"max_side","resolution_max_side":640}
+```
+
+```bash
+PYTORCH_ALLOC_CONF=expandable_segments:True python infer.py --long-video \
+  --model weights/MoBack-Turbo --lora weights/MoBack-Turbo/adapters \
+  --qwen weights/Qwen3-VL-8B-Instruct --vae weights/Wan2.1_VAE.pth \
+  --manifest shot.jsonl --output results/long --low-vram --offload-vae-cache
+```
+
+**目前的局限**
+
+- 每条任务请使用恒定帧率的单镜头素材，有切镜时请分开处理。Task B/C 的参考图锚点须落在前 49 个采样帧内。
+- 长镜头会同时加载高噪声和低噪声模型，可能需要更多系统内存。输出为无声 MP4，请选择支持硬链接的输出目录。
+- 快速动作、大幅运镜或动态背景可能出现拖影、轮廓变软、运动折返或明显接缝，建议通看成片后再使用。
 
 ## 论文引用
 

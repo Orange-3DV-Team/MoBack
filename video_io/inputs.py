@@ -77,8 +77,8 @@ def select_aligned_output_size(
             f"effective_area={effective_target_area}, "
             f"alignment={(alignment_height, alignment_width)}"
         )
-    center_height_units = max(1, int(round(ideal_height / alignment_height)))
-    center_width_units = max(1, int(round(ideal_width / alignment_width)))
+    center_height_units = max(1, round(ideal_height / alignment_height))
+    center_width_units = max(1, round(ideal_width / alignment_width))
     height_units = range(max(1, center_height_units - 2), center_height_units + 3)
     width_units = range(max(1, center_width_units - 2), center_width_units + 3)
     input_aspect = width / float(height)
@@ -420,36 +420,11 @@ def load_inputs(args, spatial_alignment):
             args.source_video,
         )
 
-    reference_frames = []
-    for reference_image in reference_images:
-        with Image.open(reference_image) as image:
-            reference_frame = np.asarray(image.convert("RGB")).copy()
-        if reference_frame.shape[:2] != source_frames.shape[1:3]:
-            raise ValueError(
-                "Pixel-aligned inference requires every reference and source to "
-                "have the same original resolution, got "
-                f"reference={reference_frame.shape[:2]}, "
-                f"source={source_frames.shape[1:3]}"
-            )
-        reference_frames.append(reference_frame)
-
-    resolution = resolve_resolution(vars(args), args)
-    output_size = compute_output_size(
-        source_frames.shape[1],
-        source_frames.shape[2],
-        resolution,
-        spatial_alignment,
-    )
     original_size = source_frames.shape[1:3]
-    padding = (
-        symmetric_padding(original_size, output_size) if resolution["mode"] == "original" else None
+    output_size, padding, reference_tensor = prepare_references(
+        args, reference_images, original_size, spatial_alignment
     )
     source_tensor = transform_frames(source_frames, output_size, padding)
-    reference_tensor = (
-        source_tensor.new_empty((0, 3, *source_tensor.shape[-2:]))
-        if not reference_frames
-        else transform_frames(np.stack(reference_frames), output_size, padding)
-    )
     return (
         source_tensor.permute(1, 0, 2, 3).unsqueeze(0),
         reference_tensor.unsqueeze(0),
@@ -461,3 +436,34 @@ def load_inputs(args, spatial_alignment):
         tuple(map(int, original_size)),
         padding,
     )
+
+
+def prepare_references(args, reference_images, original_size, spatial_alignment):
+    reference_frames = []
+    for reference_image in reference_images:
+        with Image.open(reference_image) as image:
+            reference_frame = np.asarray(image.convert("RGB")).copy()
+        if reference_frame.shape[:2] != original_size:
+            raise ValueError(
+                "Pixel-aligned inference requires every reference and source to "
+                "have the same original resolution, got "
+                f"reference={reference_frame.shape[:2]}, "
+                f"source={original_size}"
+            )
+        reference_frames.append(reference_frame)
+
+    resolution = resolve_resolution(vars(args), args)
+    output_size = compute_output_size(
+        *original_size,
+        resolution,
+        spatial_alignment,
+    )
+    padding = (
+        symmetric_padding(original_size, output_size) if resolution["mode"] == "original" else None
+    )
+    reference_tensor = (
+        torch.empty((0, 3, *output_size))
+        if not reference_frames
+        else transform_frames(np.stack(reference_frames), output_size, padding)
+    )
+    return output_size, padding, reference_tensor

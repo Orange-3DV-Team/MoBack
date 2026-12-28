@@ -37,20 +37,42 @@ def main():
         "--offload-vae-cache", action="store_true",
         help="Keep VAE frame history in CPU RAM between chunks. Can be combined with --low-vram.",
     )
+    parser.add_argument(
+        "--long-video", action="store_true",
+        help="Edit a continuous shot in overlapping 49-frame windows (experimental). "
+        "Omit num_frames to edit through the end of the source.",
+    )
+    parser.add_argument(
+        "--window-cache", type=Path,
+        help="Save and reuse denoised windows in this directory when resuming a long video.",
+    )
     args = parser.parse_args()
+    if args.window_cache and not args.long_video:
+        parser.error("--window-cache requires --long-video")
     from pipelines.turbo import run, validate
+    if args.long_video:
+        from pipelines.long_video import check_long_media
+        from video_io.streaming import check_output_directory
 
     jobs = [json.loads(line) for line in args.manifest.read_text().splitlines() if line.strip()]
     if not jobs:
         parser.error("the manifest is empty")
     ids = set()
     for job in jobs:
-        validate(job)
+        try:
+            validate(job, long_video=args.long_video)
+            if args.long_video:
+                check_long_media(job)
+        except (ValueError, TypeError, KeyError, OSError) as exc:
+            parser.error(f"job {len(ids) + 1}: {exc}")
         name = job["id"]
         if name in ids or (args.output / (name + ".mp4")).exists():
             parser.error(f"duplicate job or existing output for {name}")
         ids.add(name)
-    args.output.mkdir(parents=True, exist_ok=True)
+    if args.long_video:
+        check_output_directory(args.output)
+    else:
+        args.output.mkdir(parents=True, exist_ok=True)
     run(args, jobs)
 
 
